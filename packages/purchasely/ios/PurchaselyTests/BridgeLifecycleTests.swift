@@ -7,6 +7,7 @@
 //
 
 import XCTest
+import Purchasely
 @testable import react_native_purchasely
 
 // Captures events sent through RCTEventEmitter, mirroring

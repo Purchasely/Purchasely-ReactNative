@@ -159,9 +159,8 @@ extension PurchaselyRN {
     // today, so they stay a primitive Bool, unlike the object-typed params
     // elsewhere in this file.
     // Constraint 6: a nil `subscriptions` array coalesces to `[]`, it does
-    // not vanish (PurchaselyRN.m:1144-1152). `PLYSubscription.asDictionary()`
-    // is the Objective-C category from `PLYSubscription+Hybrid.m`, kept per
-    // amendment A2 — not ported here.
+    // not vanish (PurchaselyRN.m:1144-1152). Subscription serialization is
+    // handled by the typed Swift bridge extension.
     @objc(userSubscriptions:resolve:reject:)
     func userSubscriptions(
         _ invalidate: Bool,

@@ -318,39 +318,48 @@ final class SerializationContractTests: XCTestCase {
     }
 
     // MARK: - PLYSubscription
-    //
-    // NOT COVERED. `PLYSubscription.init(from:)` (PLYSubscription.swift:92-153)
-    // resolves `.product` via `ProductRepository.shared.getProduct(containingPlan:)`
-    // (ProductRepository.swift:132-140), which reads `internal var allProducts`
-    // — nil in this test process, with no public seam to populate it from
-    // outside the Purchasely module. Decoding throws
-    // `PLYSubscriptionError.couldntFindProduct` for every JSON payload,
-    // populated or sparse. See this task's report for the observed failure
-    // text and the consequence for Task 3.
 
-    // MARK: - Objective-C → Swift seam gate
-    //
-    // PLYSubscription+Hybrid.m (Objective-C, permanent per amendment A2) sends
-    // `asDictionary` to `self.plan` and `self.product` through a hand-written
-    // `@interface ... (BridgeSerialization)` forward declaration. That send is
-    // Objective-C RUNTIME dispatch — it creates no link-time reference to the
-    // Swift `@objc` extension methods in PLYPlan+Bridge.swift /
-    // PLYProduct+Bridge.swift, and the compiler never checks the forward
-    // declaration against the real Swift symbol. So if a later change drops
-    // `@objc` from either method, every build stays green and the first
-    // `userSubscriptions` call from JS crashes at runtime with
-    // "unrecognized selector sent to instance". This test is the only thing
-    // that catches that — see the Task 2 review / A2 correction.
-    func testPlanAndProductRespondToAsDictionarySelector() {
-        XCTAssertTrue(
-            PLYPlan.instancesRespond(to: NSSelectorFromString("asDictionary")),
-            "PLYPlan must keep @objc on asDictionary() — PLYSubscription+Hybrid.m " +
-            "sends it via Objective-C runtime dispatch with no link-time check"
-        )
-        XCTAssertTrue(
-            PLYProduct.instancesRespond(to: NSSelectorFromString("asDictionary")),
-            "PLYProduct must keep @objc on asDictionary() — PLYSubscription+Hybrid.m " +
-            "sends it via Objective-C runtime dispatch with no link-time check"
-        )
+    func testUserSubscriptionsPreservesPopulatedFields() throws {
+        let subscription = try SerializationFixtures.subscription(populated: true)
+        let resolved = [subscription.asDictionary()]
+        let json = try JSONSerialization.data(withJSONObject: resolved)
+        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: json) as? [[String: Any]])
+        let dict = try XCTUnwrap(payload.first)
+
+        XCTAssertEqual(Set(dict.keys), ["plan", "product", "subscriptionSource", "nextRenewalDate", "cancelledDate"])
+        XCTAssertEqual(dict["subscriptionSource"] as? NSNumber, NSNumber(value: 1))
+        XCTAssertEqual((dict["plan"] as? [String: Any])?["vendorId"] as? String, "PLAN_MONTHLY")
+        XCTAssertEqual((dict["product"] as? [String: Any])?["vendorId"] as? String, "PRODUCT_MONTHLY")
+
+        let dateFormatter = DateFormatter()
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+        dateFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ssZ"
+        for (key, expectedISODate) in [
+            ("nextRenewalDate", "2026-07-01T12:34:56Z"),
+            ("cancelledDate", "2026-08-02T03:04:05Z"),
+        ] {
+            let value = try XCTUnwrap(dict[key] as? String)
+            XCTAssertNotNil(value.range(of: #"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{4}$"#, options: .regularExpression))
+            let actualDate = try XCTUnwrap(dateFormatter.date(from: value))
+            let expectedDate = try XCTUnwrap(ISO8601DateFormatter().date(from: expectedISODate))
+            XCTAssertEqual(actualDate, expectedDate)
+        }
     }
+
+    func testUserSubscriptionsOmitsAbsentOptionalFields() throws {
+        let subscription = try SerializationFixtures.subscription(populated: false)
+        let resolved = [subscription.asDictionary()]
+        let json = try JSONSerialization.data(withJSONObject: resolved)
+        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: json) as? [[String: Any]])
+        let dict = try XCTUnwrap(payload.first)
+
+        XCTAssertEqual(Set(dict.keys), ["plan", "product", "subscriptionSource"])
+        XCTAssertFalse(dict.keys.contains("nextRenewalDate"))
+        XCTAssertFalse(dict.keys.contains("cancelledDate"))
+        XCTAssertFalse(dict.keys.contains("commitmentProgress"))
+        XCTAssertEqual(dict["subscriptionSource"] as? NSNumber, NSNumber(value: 0))
+        XCTAssertEqual((dict["plan"] as? [String: Any])?["vendorId"] as? String, "PLAN_MONTHLY")
+        XCTAssertEqual((dict["product"] as? [String: Any])?["vendorId"] as? String, "PRODUCT_MONTHLY")
+    }
+
 }

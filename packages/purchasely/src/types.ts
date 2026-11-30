@@ -130,9 +130,7 @@ export type PLYUserAttribute = {
 export type PLYSubscription = {
   /**
    * Android-only. The native iOS `PLYSubscription` has no purchase token
-   * property, so the iOS bridge
-   * (`PLYSubscription+Hybrid.m asDictionary`) cannot emit this key and never
-   * did.
+   * property, so the iOS bridge cannot emit this key and never did.
    *
    * Nullable AND optional, because the platforms disagree on how they report
    * the absence. iOS omits the key, so a caller sees `undefined`. Android's
@@ -155,7 +153,7 @@ export type PLYSubscription = {
   /**
    * [PAR-24] Android-only. The native `PLYSubscription.toMap()` (Android)
    * includes total revenue attributed to this subscription, in USD; the iOS
-   * bridge's `PLYSubscription+Hybrid.m asDictionary` never emits it. Optional
+   * bridge serializer never emits it. Optional
    * so iOS callers see `undefined` instead of a silently-missing required
    * field.
    */

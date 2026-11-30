@@ -3,12 +3,8 @@
 //  Ported from UIColor+PLYHelper.m. Parses the colour forms a paywall's
 //  backend JSON carries.
 //
-//  `@objc public` was temporary, UNLIKE PLYPlan+Bridge.swift and
-//  PLYProduct+Bridge.swift, whose `@objc` is permanent because
-//  PLYSubscription+Hybrid.m (permanent per amendment A2) reaches them through
-//  a hand-written forward declaration. Nothing under Hybrid/ calls
-//  `ply_fromHex`, and PurchaselyRN+Presentations.swift's call is Swift-to-
-//  Swift since Task 14 — reduced to `internal`.
+//  All consumers are Swift-to-Swift within the package target, so the helper
+//  stays internal and is checked by the Swift compiler.
 //
 
 import UIKit

@@ -60,12 +60,10 @@ let packageTargets: [Target] = [
         path: "ios",
         sources: [
             "PurchaselyRN.m",
-            "Classes/Hybrid",
         ],
         publicHeadersPath: ".",
         cSettings: [
             .define("REACT_NATIVE_PURCHASELY_SWIFTPM", to: "1"),
-            .headerSearchPath("Classes/Hybrid"),
         ],
         linkerSettings: [
             .linkedFramework("UIKit"),
@@ -92,6 +90,7 @@ let packageTargets: [Target] = [
             "Classes/Serialization/PLYPlan+Bridge.swift",
             "Classes/Serialization/PLYPresentationPlan+Bridge.swift",
             "Classes/Serialization/PLYProduct+Bridge.swift",
+            "Classes/Serialization/PLYSubscription+Bridge.swift",
             "Classes/Serialization/UIColor+PLYHex.swift",
         ]
     ),

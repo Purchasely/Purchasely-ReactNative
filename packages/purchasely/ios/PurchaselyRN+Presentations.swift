@@ -809,7 +809,7 @@ extension PurchaselyRN {
         let body = Self.webRedemptionBody(
             withSuccess: result.isSuccess,
             hasContext: result.context != nil,
-            subscription: subscription.flatMap { $0.asDictionary() as? [String: Any] },
+            subscription: subscription?.asDictionary(),
             replay: result.replay,
             errorCode: result.errorCode,
             errorMessage: result.errorMessage

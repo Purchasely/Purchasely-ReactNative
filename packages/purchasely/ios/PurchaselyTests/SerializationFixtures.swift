@@ -136,4 +136,39 @@ enum SerializationFixtures {
     static func presentationPlan(populated: Bool) throws -> PLYPresentationPlan {
         try decode(PLYPresentationPlan.self, populated ? presentationPlanPopulatedJSON : presentationPlanSparseJSON)
     }
+
+    // MARK: - PLYSubscription
+    // The pinned 6.3.0 SDK's cache decoder opts into its unresolved-product
+    // fallback through this existing Codable userInfo key. Keep the private
+    // SDK key here, in test setup only; production bridge code never uses it.
+    private static let unresolvedProductFallback = CodingUserInfoKey(
+        rawValue: "ply_unresolved_product_fallback"
+    )!
+
+    static let subscriptionPopulatedJSON = """
+    {
+      "id": "sub_1",
+      "plan": \(planPopulatedJSON),
+      "store_type": "GOOGLE_PLAY_STORE",
+      "next_renewal_at": "2026-07-01T12:34:56Z",
+      "cancelled_at": "2026-08-02T03:04:05Z"
+    }
+    """
+
+    static let subscriptionSparseJSON = """
+    {
+      "id": "sub_1",
+      "plan": \(planSparseJSON),
+      "store_type": "APPLE_APP_STORE"
+    }
+    """
+
+    static func subscription(populated: Bool) throws -> PLYSubscription {
+        let decoder = JSONDecoder()
+        decoder.userInfo[unresolvedProductFallback] = true
+        let json = populated ? subscriptionPopulatedJSON : subscriptionSparseJSON
+        let subscription = try decoder.decode(PLYSubscription.self, from: Data(json.utf8))
+        subscription.product = try product(populated: populated)
+        return subscription
+    }
 }
