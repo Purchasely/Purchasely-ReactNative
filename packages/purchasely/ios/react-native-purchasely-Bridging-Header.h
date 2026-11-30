@@ -13,6 +13,7 @@
 #import "React/RCTViewManager.h"
 #import "React/RCTComponent.h"
 #import <Purchasely/Purchasely-Swift.h>
+#import "Classes/Hybrid/UIColor+PLYHelper.h"
 
 FOUNDATION_EXPORT NSString * _Nonnull PLYBillingPlanTypeToRNString(enum PLYBillingPlanType type);
 FOUNDATION_EXPORT enum PLYBillingPlanType PLYBillingPlanTypeFromRNString(NSString * _Nullable value);

@@ -63,6 +63,7 @@ let packageTargets: [Target] = [
         sources: [
             "PurchaselyRN.m",
             "Classes/Hybrid/PLYPlan+Hybrid.m",
+            "Classes/Hybrid/UIColor+PLYHelper.m",
         ],
         publicHeadersPath: ".",
         cSettings: [
