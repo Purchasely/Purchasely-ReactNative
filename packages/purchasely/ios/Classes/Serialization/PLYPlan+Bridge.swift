@@ -17,6 +17,11 @@ import ReactNativePurchaselyBridge
 
 extension PLYPlan {
 
+    @objc(isEligibleForIntroductoryOffer:)
+    func hybridIsEligibleForIntroductoryOffer(completion: @escaping (Bool) -> Void) {
+        isUserEligibleForIntroductoryOffer(completion: completion)
+    }
+
     @objc(asDictionary)
     func hybridAsDictionary() -> NSDictionary {
         bridgeDictionary() as NSDictionary

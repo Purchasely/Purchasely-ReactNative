@@ -14,11 +14,3 @@ enum PLYBillingPlanType PLYBillingPlanTypeFromRNString(NSString * _Nullable valu
     if ([value isEqualToString:@"monthly"]) return PLYBillingPlanTypeMonthly;
     return PLYBillingPlanTypeUnspecified;
 }
-
-@implementation PLYPlan (Hybrid)
-
-- (void)isEligibleForIntroductoryOffer:(void (^)(BOOL))completion {
-    [self isUserEligibleForIntroductoryOfferWithCompletion:completion];
-}
-
-@end
