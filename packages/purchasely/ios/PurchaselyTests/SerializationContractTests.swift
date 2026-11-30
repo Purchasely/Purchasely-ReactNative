@@ -45,7 +45,7 @@ final class SerializationContractTests: XCTestCase {
 
     func testPlanAlwaysPresentKeysSurviveBothFixtures() throws {
         for populated in [true, false] {
-            let dict = try SerializationFixtures.plan(populated: populated).asDictionary()
+            let dict = try SerializationFixtures.plan(populated: populated).bridgeDictionary()
             for key in Self.planAlwaysPresent {
                 XCTAssertNotNil(dict[key], "plan(populated: \(populated)) lost '\(key)'")
             }
@@ -53,7 +53,7 @@ final class SerializationContractTests: XCTestCase {
     }
 
     func testPlanNullableKeysArePresentWhenPopulated() throws {
-        let dict = try SerializationFixtures.plan(populated: true).asDictionary()
+        let dict = try SerializationFixtures.plan(populated: true).bridgeDictionary()
         // Only assert the keys the populated fixture actually sets. A key here
         // that the fixture does not set belongs in the sparse assertion only —
         // widen the fixture rather than weakening this test.
@@ -68,7 +68,7 @@ final class SerializationContractTests: XCTestCase {
     }
 
     func testPlanNullableKeysAreAbsentWhenSparse() throws {
-        let dict = try SerializationFixtures.plan(populated: false).asDictionary()
+        let dict = try SerializationFixtures.plan(populated: false).bridgeDictionary()
         for key in Self.planNullable {
             XCTAssertNil(
                 dict[key],
@@ -82,7 +82,7 @@ final class SerializationContractTests: XCTestCase {
     }
 
     func testPlanNumericKeysBridgeAsNumbers() throws {
-        let dict = try SerializationFixtures.plan(populated: true).asDictionary()
+        let dict = try SerializationFixtures.plan(populated: true).bridgeDictionary()
         for key in Self.planNumericKeys {
             XCTAssertTrue(
                 dict[key] is NSNumber,
@@ -95,7 +95,7 @@ final class SerializationContractTests: XCTestCase {
         // PLYPlan+Hybrid.m:120 guards on `count > 0`, not on nil. An `if let`
         // in the Swift port would emit [] and the JS layer would stop reading
         // the key as absent.
-        let dict = try SerializationFixtures.plan(populated: false).asDictionary()
+        let dict = try SerializationFixtures.plan(populated: false).bridgeDictionary()
         XCTAssertNil(dict["commitmentInfo"])
     }
 
@@ -105,13 +105,13 @@ final class SerializationContractTests: XCTestCase {
     /// when "populated" — no SKProduct is loaded in a unit test, Amendment
     /// A3). A port that ADDS a key must fail this, not just widen silently.
     func testPlanPopulatedKeySetIsExact() throws {
-        let dict = try SerializationFixtures.plan(populated: true).asDictionary()
+        let dict = try SerializationFixtures.plan(populated: true).bridgeDictionary()
         let expected = Self.planAlwaysPresent.union(["name", "productId"])
         XCTAssertEqual(Set(dict.keys), expected)
     }
 
     func testPlanSparseKeySetIsExact() throws {
-        let dict = try SerializationFixtures.plan(populated: false).asDictionary()
+        let dict = try SerializationFixtures.plan(populated: false).bridgeDictionary()
         XCTAssertEqual(Set(dict.keys), Self.planAlwaysPresent)
     }
 
@@ -139,7 +139,7 @@ final class SerializationContractTests: XCTestCase {
     /// @(NO), @"", @0, @"", @"" — the VALUE is the contract here (Global
     /// Constraint 6's coalesced-to-a-value policy), not just presence.
     func testPlanOfferDefaultsHaveTheExactCoalescedValues() throws {
-        let dict = try SerializationFixtures.plan(populated: true).asDictionary()
+        let dict = try SerializationFixtures.plan(populated: true).bridgeDictionary()
         XCTAssertEqual(dict["hasOfferPrice"] as? Bool, false)
         XCTAssertEqual(dict["offerPrice"] as? String, "")
         XCTAssertEqual(dict["offerAmount"] as? Int, 0)
@@ -157,7 +157,7 @@ final class SerializationContractTests: XCTestCase {
 
     func testProductAlwaysPresentKeysSurviveBothFixtures() throws {
         for populated in [true, false] {
-            let dict = try SerializationFixtures.product(populated: populated).asDictionary()
+            let dict = try SerializationFixtures.product(populated: populated).bridgeDictionary()
             for key in Self.productAlwaysPresent {
                 XCTAssertNotNil(dict[key], "product(populated: \(populated)) lost '\(key)'")
             }
@@ -165,14 +165,14 @@ final class SerializationContractTests: XCTestCase {
     }
 
     func testProductNullableKeysArePresentWhenPopulated() throws {
-        let dict = try SerializationFixtures.product(populated: true).asDictionary()
+        let dict = try SerializationFixtures.product(populated: true).bridgeDictionary()
         for key in Self.productNullable {
             XCTAssertNotNil(dict[key], "a populated product must emit '\(key)'")
         }
     }
 
     func testProductNullableKeysAreAbsentWhenSparse() throws {
-        let dict = try SerializationFixtures.product(populated: false).asDictionary()
+        let dict = try SerializationFixtures.product(populated: false).bridgeDictionary()
         for key in Self.productNullable {
             XCTAssertNil(dict[key], "'\(key)' must be ABSENT on a sparse product")
         }
@@ -181,7 +181,7 @@ final class SerializationContractTests: XCTestCase {
     func testProductPlansIsAnEmptyArrayNotAbsentWhenNoPlans() throws {
         // PLYProduct+Hybrid.m:18-23 always sets "plans", even to an empty
         // array — unlike PLYPlan's commitmentInfo, this key is never omitted.
-        let dict = try SerializationFixtures.product(populated: false).asDictionary()
+        let dict = try SerializationFixtures.product(populated: false).bridgeDictionary()
         guard let plans = dict["plans"] as? [Any] else {
             return XCTFail("'plans' must bridge as an array, got \(type(of: dict["plans"]))")
         }
@@ -195,7 +195,7 @@ final class SerializationContractTests: XCTestCase {
     /// Constraint 5's silent-drop hazard, one level down). Pin the populated
     /// fixture's one plan as a real dictionary with a real vendorId.
     func testProductPlansAreSerializedAsDictionariesNotRawPLYPlanObjects() throws {
-        let dict = try SerializationFixtures.product(populated: true).asDictionary()
+        let dict = try SerializationFixtures.product(populated: true).bridgeDictionary()
         guard let plans = dict["plans"] as? [[String: Any]] else {
             return XCTFail("'plans' must bridge as [[String: Any]], got \(type(of: dict["plans"]))")
         }
@@ -206,12 +206,12 @@ final class SerializationContractTests: XCTestCase {
     /// [Hole 2] Exact key sets, read off PLYProduct+Hybrid.m: vendorId and
     /// plans unconditional, name guarded by `if (self.name != nil)`.
     func testProductPopulatedKeySetIsExact() throws {
-        let dict = try SerializationFixtures.product(populated: true).asDictionary()
+        let dict = try SerializationFixtures.product(populated: true).bridgeDictionary()
         XCTAssertEqual(Set(dict.keys), Self.productAlwaysPresent.union(Self.productNullable))
     }
 
     func testProductSparseKeySetIsExact() throws {
-        let dict = try SerializationFixtures.product(populated: false).asDictionary()
+        let dict = try SerializationFixtures.product(populated: false).bridgeDictionary()
         XCTAssertEqual(Set(dict.keys), Self.productAlwaysPresent)
     }
 
@@ -319,9 +319,33 @@ final class SerializationContractTests: XCTestCase {
 
     // MARK: - PLYSubscription
 
+    func testPublishedHybridAsDictionarySelectorsRemainAvailable() throws {
+        let plan = try SerializationFixtures.plan(populated: true)
+        let product = try SerializationFixtures.product(populated: true)
+        let subscription = try SerializationFixtures.subscription(populated: true)
+        let cases: [(NSObject, [String: Any], String)] = [
+            (plan, plan.bridgeDictionary(), "plan"),
+            (product, product.bridgeDictionary(), "product"),
+            (subscription, subscription.bridgeDictionary(), "subscription"),
+        ]
+        let selector = NSSelectorFromString("asDictionary")
+
+        for (object, expected, typeName) in cases {
+            guard object.responds(to: selector) else {
+                XCTFail("published \(typeName) asDictionary selector must remain available")
+                continue
+            }
+            guard let result = object.perform(selector)?.takeUnretainedValue() as? NSDictionary else {
+                XCTFail("published \(typeName) asDictionary selector must return a dictionary")
+                continue
+            }
+            XCTAssertTrue(result.isEqual(to: expected), "published \(typeName) selector must preserve the bridge payload")
+        }
+    }
+
     func testUserSubscriptionsPreservesPopulatedFields() throws {
         let subscription = try SerializationFixtures.subscription(populated: true)
-        let resolved = [subscription.asDictionary()]
+        let resolved = [subscription.bridgeDictionary()]
         let json = try JSONSerialization.data(withJSONObject: resolved)
         let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: json) as? [[String: Any]])
         let dict = try XCTUnwrap(payload.first)
@@ -348,7 +372,7 @@ final class SerializationContractTests: XCTestCase {
 
     func testUserSubscriptionsOmitsAbsentOptionalFields() throws {
         let subscription = try SerializationFixtures.subscription(populated: false)
-        let resolved = [subscription.asDictionary()]
+        let resolved = [subscription.bridgeDictionary()]
         let json = try JSONSerialization.data(withJSONObject: resolved)
         let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: json) as? [[String: Any]])
         let dict = try XCTUnwrap(payload.first)

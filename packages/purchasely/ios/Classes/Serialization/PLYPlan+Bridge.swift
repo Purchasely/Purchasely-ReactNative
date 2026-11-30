@@ -5,11 +5,8 @@
 //  the value types are a client contract — see SerializationContractTests and
 //  types.ts.
 //
-//  `asDictionary()` is a METHOD, matching how the Objective-C category imported
-//  into Swift, so the contract tests read the same before and after the port.
-//
-//  All remaining consumers are Swift in this target, so serialization stays
-//  internal and is checked by the Swift compiler.
+//  `bridgeDictionary()` is the typed Swift implementation. The public
+//  Objective-C `asDictionary` selector forwards here for compatibility.
 //
 
 import Foundation
@@ -17,7 +14,12 @@ import Purchasely
 
 extension PLYPlan {
 
-    func asDictionary() -> [String: Any] {
+    @objc(asDictionary)
+    func hybridAsDictionary() -> NSDictionary {
+        bridgeDictionary() as NSDictionary
+    }
+
+    func bridgeDictionary() -> [String: Any] {
         var dict: [String: Any] = [:]
 
         dict["vendorId"] = vendorId

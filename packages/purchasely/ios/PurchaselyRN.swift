@@ -231,7 +231,7 @@ public class PurchaselyRN: RCTEventEmitter,
         sendEvent(withName: "USER_SUBSCRIPTION_STATUS_LISTENER", body: Self.userSubscriptionStatusBody(
             isActive: status.isActive,
             reason: status.reason,
-            subscription: status.subscription?.asDictionary()
+            subscription: status.subscription?.bridgeDictionary()
         ))
     }
 

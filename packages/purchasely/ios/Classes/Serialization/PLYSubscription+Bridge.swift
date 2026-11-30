@@ -9,10 +9,15 @@ import Purchasely
 
 extension PLYSubscription {
 
-    func asDictionary() -> [String: Any] {
+    @objc(asDictionary)
+    func hybridAsDictionary() -> NSDictionary {
+        bridgeDictionary() as NSDictionary
+    }
+
+    func bridgeDictionary() -> [String: Any] {
         var dict: [String: Any] = [
-            "plan": plan.asDictionary(),
-            "product": product.asDictionary(),
+            "plan": plan.bridgeDictionary(),
+            "product": product.bridgeDictionary(),
             "subscriptionSource": subscriptionSource.rawValue,
         ]
 

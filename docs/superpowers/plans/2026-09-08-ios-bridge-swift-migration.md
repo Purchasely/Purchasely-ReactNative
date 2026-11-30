@@ -172,6 +172,20 @@ observation is the acceptance criterion for this seam, and it is only possible o
 Upgrade path: port it when the SDK gives `ProductRepository` an injection seam (the SDK already carries that
 as a TODO). Until then a follow-up ticket tracks it.
 
+**A2 superseded (2026-11-30, MOB-474, SDK 6.3.0).** The released iOS SDK pin includes a test-only
+subscription fixture route: decode with the existing `ply_unresolved_product_fallback` userInfo key,
+then assign a real `PLYProduct` through the public `subscription.product` setter. MOB-474 therefore
+ports subscription serialization to Swift and covers populated/sparse dictionary output. The private
+decoder key stays in test setup; production bridge code does not depend on it.
+
+The published npm 6.3.0 package also shipped `PLYPlan+Hybrid.h`, `PLYProduct+Hybrid.h`, and
+`PLYSubscription+Hybrid.h` with `asDictionary` declarations. Keep those three public headers and the
+Objective-C `asDictionary` selectors available, implemented by Swift forwarding methods over the
+typed serializers. The old Objective-C serialization implementations are removed; the declaration-only
+`Purchasely_Hybrid.h` umbrella remains at its published path.
+The exact JS API/signatures remain unchanged. Tests cover fixture-backed serialization and JS wrapper
+forwarding; they do not create a live paid entitlement or exercise a nonempty live SDK purchase.
+
 **A3. Two gate limitations that no task may paper over.** The Task 1 gate structurally cannot cover:
 - `PLYPlan`'s ten StoreKit-resolved keys (`price`, `amount`, `localizedAmount`, `introAmount`,
   `currencyCode`, `currencySymbol`, `period`, `introPrice`, `introDuration`, `introPeriod`) — they need a

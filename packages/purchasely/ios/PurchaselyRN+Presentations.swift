@@ -413,7 +413,7 @@ extension PurchaselyRN {
             body["purchaseResult"] = ordinal
         }
         if let plan = outcome.plan {
-            body["plan"] = plan.asDictionary()
+            body["plan"] = plan.bridgeDictionary()
         }
         if let error = outcome.error {
             body["error"] = presentationErrorToMap(error)
@@ -586,7 +586,7 @@ extension PurchaselyRN {
                     body["purchaseResult"] = ordinal
                 }
                 if let capturedPlan {
-                    body["plan"] = capturedPlan.asDictionary()
+                    body["plan"] = capturedPlan.bridgeDictionary()
                 }
             }
             if let error {
@@ -673,7 +673,7 @@ extension PurchaselyRN {
                 body["purchaseResult"] = ordinal
             }
             if let plan = outcome.plan {
-                body["plan"] = plan.asDictionary()
+                body["plan"] = plan.bridgeDictionary()
             }
             if let closeReason = Self.closeReasonToRNString(outcome.closeReason) {
                 body["closeReason"] = closeReason
@@ -809,7 +809,7 @@ extension PurchaselyRN {
         let body = Self.webRedemptionBody(
             withSuccess: result.isSuccess,
             hasContext: result.context != nil,
-            subscription: subscription?.asDictionary(),
+            subscription: subscription?.bridgeDictionary(),
             replay: result.replay,
             errorCode: result.errorCode,
             errorMessage: result.errorMessage

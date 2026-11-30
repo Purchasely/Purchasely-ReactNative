@@ -53,21 +53,21 @@ extension PurchaselyRN {
                         Purchasely.purchaseWithPromotionalOffer(
                             plan: plan, contentId: contentId, storeOfferId: storeOfferId,
                             success: {
-                                resolve(plan.asDictionary())
+                                resolve(plan.bridgeDictionary())
                             }, failure: { error in
                                 Self.reject(reject, with: error)
                             }
                         )
                     } else {
                         Purchasely.purchase(plan: plan, contentId: contentId, success: {
-                            resolve(plan.asDictionary())
+                            resolve(plan.bridgeDictionary())
                         }, failure: { error in
                             Self.reject(reject, with: error)
                         })
                     }
                 } else {
                     Purchasely.purchase(plan: plan, contentId: contentId, success: {
-                        resolve(plan.asDictionary())
+                        resolve(plan.bridgeDictionary())
                     }, failure: { error in
                         Self.reject(reject, with: error)
                     })
@@ -116,7 +116,7 @@ extension PurchaselyRN {
     func allProducts(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
         DispatchQueue.main.async {
             Purchasely.allProducts(success: { products in
-                resolve(products.map { $0.asDictionary() })
+                resolve(products.map { $0.bridgeDictionary() })
             }, failure: { error in
                 Self.reject(reject, with: error)
             })
@@ -131,7 +131,7 @@ extension PurchaselyRN {
     ) {
         DispatchQueue.main.async {
             Purchasely.product(with: productVendorId ?? "", success: { product in
-                resolve(product.asDictionary())
+                resolve(product.bridgeDictionary())
             }, failure: { error in
                 Self.reject(reject, with: error)
             })
@@ -146,7 +146,7 @@ extension PurchaselyRN {
     ) {
         DispatchQueue.main.async {
             Purchasely.plan(with: planVendorId ?? "", success: { plan in
-                resolve(plan.asDictionary())
+                resolve(plan.bridgeDictionary())
             }, failure: { error in
                 Self.reject(reject, with: error)
             })
@@ -169,7 +169,7 @@ extension PurchaselyRN {
     ) {
         DispatchQueue.main.async {
             Purchasely.userSubscriptions(invalidate, success: { subscriptions in
-                resolve((subscriptions ?? []).map { $0.asDictionary() })
+                resolve((subscriptions ?? []).map { $0.bridgeDictionary() })
             }, failure: { error in
                 Self.reject(reject, with: error)
             })
@@ -184,7 +184,7 @@ extension PurchaselyRN {
     ) {
         DispatchQueue.main.async {
             Purchasely.userSubscriptionsHistory(invalidateCache, success: { subscriptions in
-                resolve((subscriptions ?? []).map { $0.asDictionary() })
+                resolve((subscriptions ?? []).map { $0.bridgeDictionary() })
             }, failure: { error in
                 Self.reject(reject, with: error)
             })

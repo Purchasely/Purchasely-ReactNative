@@ -53,7 +53,9 @@ let packageProducts: [Product] = [
 ]
 
 let packageTargets: [Target] = [
-    // Objective-C React Native bridge + hybrid helpers.
+    // Objective-C React Native registration bridge. The legacy serialization
+    // category headers remain public declarations; Swift implements their
+    // selectors in ReactNativePurchaselyViews.
     .target(
         name: "ReactNativePurchaselyBridge",
         dependencies: bridgeDependencies,

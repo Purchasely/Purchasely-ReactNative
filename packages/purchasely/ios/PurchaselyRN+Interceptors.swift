@@ -79,7 +79,7 @@ extension PurchaselyRN {
                         }
                     case .purchase:
                         if let plan = params.plan {
-                            payloadOut["plan"] = plan.asDictionary()
+                            payloadOut["plan"] = plan.bridgeDictionary()
                         }
                         if let promoOffer = params.promoOffer {
                             // `publicId` is intentionally omitted: `PLYPromoOffer.publicId`
