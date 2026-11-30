@@ -207,7 +207,7 @@ extension PurchaselyRN {
                 reference: reference ?? "",
                 planVendorId: planVendorId ?? "",
                 offerVendorId: offerId,
-                billingPlanType: PLYPlan.billingPlanType(fromRNString: billingPlanType),
+                billingPlanType: PLYBillingPlanTypeFromRNString(billingPlanType),
                 completion: { result in
                     resolve(result)
                 }
@@ -226,7 +226,7 @@ extension PurchaselyRN {
         if let offerId = offering.offerId {
             map["offerVendorId"] = offerId
         }
-        map["billingPlanType"] = PLYPlan.rnString(fromBillingPlanType: offering.billingPlanType)
+        map["billingPlanType"] = PLYBillingPlanTypeToRNString(offering.billingPlanType)
         return map
     }
 
@@ -268,7 +268,7 @@ extension PurchaselyRN {
                     storeProductId: storeProductId ?? "",
                     storeOfferId: storeOfferId ?? "",
                     success: { signature in
-                        resolve(signature.asDictionary())
+                        resolve(signature.bridgeDictionary())
                     }, failure: { error in
                         Self.reject(reject, with: error)
                     }
@@ -305,7 +305,7 @@ extension PurchaselyRN {
                     storeOfferId: storeOfferId ?? "",
                     purchaseContextToken: token,
                     success: { signature, usedToken in
-                        var result = signature.asDictionary()
+                        var result = signature.bridgeDictionary()
                         result["purchaseContextToken"] = usedToken.uuidString.lowercased()
                         resolve(result)
                     }, failure: { error in

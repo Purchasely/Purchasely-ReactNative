@@ -26,6 +26,11 @@ Full changelog available at https://docs.purchasely.com/changelog/63-subscriptio
 
 ### Changed
 
+- iOS: bridge serialization implementations moved to Swift. The published
+  `asDictionary`, `isEligibleForIntroductoryOffer:`, and `ply_fromHex:`
+  selectors remain available; undocumented Objective-C internals, including
+  the global view-controller close category and internal transition factory,
+  were removed.
 - Android: `restoreAllProducts` and `silentRestoreAllProducts` now reject with a `BillingUnavailable` error when Google Play billing is unavailable (no Google account, old Play services). 6.2.0 resolved `false`. This comes from the native Android 6.3.0 (#1938). Add a `try/catch` (or `.catch`) before you upgrade.
 - `addPurchasedListener`, `removePurchasedListener`, `listenToPurchases` and
   `stopListeningToPurchases` are deprecated. Use

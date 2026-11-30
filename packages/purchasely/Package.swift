@@ -62,6 +62,7 @@ let packageTargets: [Target] = [
         path: "ios",
         sources: [
             "PurchaselyRN.m",
+            "Classes/Hybrid/PLYPlan+Hybrid.m",
         ],
         publicHeadersPath: ".",
         cSettings: [

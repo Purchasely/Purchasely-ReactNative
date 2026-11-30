@@ -12,6 +12,10 @@
 #import "React/RCTEventEmitter.h"
 #import "React/RCTViewManager.h"
 #import "React/RCTComponent.h"
+#import <Purchasely/Purchasely-Swift.h>
+
+FOUNDATION_EXPORT NSString * _Nonnull PLYBillingPlanTypeToRNString(enum PLYBillingPlanType type);
+FOUNDATION_EXPORT enum PLYBillingPlanType PLYBillingPlanTypeFromRNString(NSString * _Nullable value);
 
 /// Non-variadic wrapper around RCTLogWarn, for the Swift side. Defined in
 /// PurchaselyRN.m. RCTLogWarn itself is a variadic macro Swift cannot see.

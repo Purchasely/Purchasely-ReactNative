@@ -100,7 +100,7 @@ extension PurchaselyRN {
         // Constraint 5: enum written into a dictionary uses .rawValue.
         map["type"] = presentation.type.rawValue
         map["height"] = presentation.height
-        map["plans"] = presentation.plans.map { $0.asDictionary() }
+        map["plans"] = presentation.plans.map { $0.bridgeDictionary() }
         if let metadata = presentation.metadata {
             map["metadata"] = metadata.getRawMetadata()
         }

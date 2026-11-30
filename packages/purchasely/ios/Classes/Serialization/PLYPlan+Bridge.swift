@@ -11,6 +11,9 @@
 
 import Foundation
 import Purchasely
+#if SWIFT_PACKAGE
+import ReactNativePurchaselyBridge
+#endif
 
 extension PLYPlan {
 
@@ -102,7 +105,7 @@ extension PLYPlan {
         if !commitmentInfo.isEmpty {
             dict["commitmentInfo"] = commitmentInfo.map { info -> [String: Any] in
                 [
-                    "billingPlanType": PLYPlan.rnString(fromBillingPlanType: info.billingPlanType),
+                    "billingPlanType": PLYBillingPlanTypeToRNString(info.billingPlanType),
                     "billingPrice": info.billingPrice,
                     "billingPeriod": info.billingPeriod,
                     "totalPrice": info.totalPrice,
@@ -115,45 +118,4 @@ extension PLYPlan {
         return dict
     }
 
-    // MARK: - billing plan type wire values
-
-    /// Replaces the C function `PLYBillingPlanTypeToRNString`. Since Task 14
-    /// this is called only from Swift (`PurchaselyRN+Products.swift`), by its
-    /// Swift name, so it no longer needs `@objc`.
-    static func rnString(fromBillingPlanType type: PLYBillingPlanType) -> String {
-        switch type {
-        case .upFront: return "upFront"
-        case .monthly: return "monthly"
-        case .unspecified: return "unspecified"
-        @unknown default: return "unspecified"
-        }
-    }
-
-    /// Replaces `PLYBillingPlanTypeFromRNString`. Unknown and nil map to
-    /// `.unspecified`, as the C function did.
-    static func billingPlanType(fromRNString value: String?) -> PLYBillingPlanType {
-        switch value {
-        case "upFront": return .upFront
-        case "monthly": return .monthly
-        default: return .unspecified
-        }
-    }
-}
-
-// MARK: - free-function aliases (SerializationContractTests contract)
-//
-// SerializationContractTests.swift is a frozen gate (Task 1) and calls these
-// two mappers as top-level Swift functions with the ORIGINAL C-function
-// names, not as PLYPlan static members. A free Swift function cannot be
-// `@objc`, so it cannot serve PurchaselyRN.m directly — hence the `@objc`
-// static members above for the Objective-C call sites, and these thin
-// free-function aliases for the Swift-only gate test contract. Both paths
-// share the same logic; there is exactly one implementation.
-
-func PLYBillingPlanTypeToRNString(_ type: PLYBillingPlanType) -> String {
-    PLYPlan.rnString(fromBillingPlanType: type)
-}
-
-func PLYBillingPlanTypeFromRNString(_ value: String?) -> PLYBillingPlanType {
-    PLYPlan.billingPlanType(fromRNString: value)
 }

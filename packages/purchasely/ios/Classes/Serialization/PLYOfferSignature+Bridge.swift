@@ -5,12 +5,8 @@
 //  policy and the value types are a client contract — see
 //  SerializationContractTests and types.ts.
 //
-//  `asDictionary()` is a METHOD, matching how the Objective-C category
-//  imported into Swift, so the contract tests read the same before and
-//  after the port.
-//
-//  `@objc public` was temporary scaffolding for Objective-C callers that no
-//  longer exist as of Task 14 — reduced to `internal`.
+//  The public Objective-C `asDictionary` selector forwards here for
+//  compatibility; `bridgeDictionary()` is the typed Swift implementation.
 //
 
 import Foundation
@@ -18,7 +14,12 @@ import Purchasely
 
 extension PLYOfferSignature {
 
-    func asDictionary() -> [String: Any] {
+    @objc(asDictionary)
+    func hybridAsDictionary() -> NSDictionary {
+        bridgeDictionary() as NSDictionary
+    }
+
+    func bridgeDictionary() -> [String: Any] {
         var dict: [String: Any] = [:]
 
         dict["planVendorId"] = planVendorId

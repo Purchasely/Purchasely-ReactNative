@@ -13,6 +13,7 @@ extension UIColor {
 
     /// Returns nil for any string it cannot parse. Never traps: the input is
     /// backend data, not a local constant.
+    @objc(ply_fromHex:)
     static func ply_fromHex(_ hex: String?) -> UIColor? {
         guard var string = hex?.trimmingCharacters(in: .whitespacesAndNewlines),
               !string.isEmpty else { return nil }

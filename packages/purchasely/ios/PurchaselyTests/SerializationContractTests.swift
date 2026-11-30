@@ -229,14 +229,14 @@ final class SerializationContractTests: XCTestCase {
     private static let offerSignatureNumericKeys: Set<String> = ["timestamp"]
 
     func testOfferSignatureAlwaysPresentKeys() throws {
-        let dict = try SerializationFixtures.offerSignature().asDictionary()
+        let dict = try SerializationFixtures.offerSignature().bridgeDictionary()
         for key in Self.offerSignatureAlwaysPresent {
             XCTAssertNotNil(dict[key], "offerSignature lost '\(key)'")
         }
     }
 
     func testOfferSignatureNumericKeysBridgeAsNumbers() throws {
-        let dict = try SerializationFixtures.offerSignature().asDictionary()
+        let dict = try SerializationFixtures.offerSignature().bridgeDictionary()
         for key in Self.offerSignatureNumericKeys {
             XCTAssertTrue(
                 dict[key] is NSNumber,
@@ -248,7 +248,7 @@ final class SerializationContractTests: XCTestCase {
     /// [Hole 2] Exact key set: all six keys are unconditional (Step 1's
     /// dead-code-guard finding), so there is only one set for this type.
     func testOfferSignatureKeySetIsExact() throws {
-        let dict = try SerializationFixtures.offerSignature().asDictionary()
+        let dict = try SerializationFixtures.offerSignature().bridgeDictionary()
         XCTAssertEqual(Set(dict.keys), Self.offerSignatureAlwaysPresent)
     }
 
@@ -272,7 +272,7 @@ final class SerializationContractTests: XCTestCase {
 
     func testPresentationPlanAlwaysPresentKeysSurviveBothFixtures() throws {
         for populated in [true, false] {
-            let dict = try SerializationFixtures.presentationPlan(populated: populated).asDictionary()
+            let dict = try SerializationFixtures.presentationPlan(populated: populated).bridgeDictionary()
             for key in Self.presentationPlanAlwaysPresent {
                 XCTAssertNotNil(dict[key], "presentationPlan(populated: \(populated)) lost '\(key)'")
             }
@@ -280,21 +280,21 @@ final class SerializationContractTests: XCTestCase {
     }
 
     func testPresentationPlanNullableKeysArePresentWhenPopulated() throws {
-        let dict = try SerializationFixtures.presentationPlan(populated: true).asDictionary()
+        let dict = try SerializationFixtures.presentationPlan(populated: true).bridgeDictionary()
         for key in Self.presentationPlanNullable {
             XCTAssertNotNil(dict[key], "a populated presentationPlan must emit '\(key)'")
         }
     }
 
     func testPresentationPlanNullableKeysAreAbsentWhenSparse() throws {
-        let dict = try SerializationFixtures.presentationPlan(populated: false).asDictionary()
+        let dict = try SerializationFixtures.presentationPlan(populated: false).bridgeDictionary()
         for key in Self.presentationPlanNullable {
             XCTAssertNil(dict[key], "'\(key)' must be ABSENT on a sparse presentationPlan")
         }
     }
 
     func testPresentationPlanNumericKeysBridgeAsNumbers() throws {
-        let dict = try SerializationFixtures.presentationPlan(populated: true).asDictionary()
+        let dict = try SerializationFixtures.presentationPlan(populated: true).bridgeDictionary()
         for key in Self.presentationPlanNumericKeys {
             XCTAssertTrue(
                 dict[key] is NSNumber,
@@ -307,13 +307,13 @@ final class SerializationContractTests: XCTestCase {
     /// and planVendorId unconditional (planVendorId's guard is dead code —
     /// see the comment above), offerId/offerVendorId/storeProductId guarded.
     func testPresentationPlanPopulatedKeySetIsExact() throws {
-        let dict = try SerializationFixtures.presentationPlan(populated: true).asDictionary()
+        let dict = try SerializationFixtures.presentationPlan(populated: true).bridgeDictionary()
         let expected = Self.presentationPlanAlwaysPresent.union(Self.presentationPlanNullable)
         XCTAssertEqual(Set(dict.keys), expected)
     }
 
     func testPresentationPlanSparseKeySetIsExact() throws {
-        let dict = try SerializationFixtures.presentationPlan(populated: false).asDictionary()
+        let dict = try SerializationFixtures.presentationPlan(populated: false).bridgeDictionary()
         XCTAssertEqual(Set(dict.keys), Self.presentationPlanAlwaysPresent)
     }
 
@@ -323,10 +323,14 @@ final class SerializationContractTests: XCTestCase {
         let plan = try SerializationFixtures.plan(populated: true)
         let product = try SerializationFixtures.product(populated: true)
         let subscription = try SerializationFixtures.subscription(populated: true)
+        let offerSignature = try SerializationFixtures.offerSignature()
+        let presentationPlan = try SerializationFixtures.presentationPlan(populated: true)
         let cases: [(NSObject, [String: Any], String)] = [
             (plan, plan.bridgeDictionary(), "plan"),
             (product, product.bridgeDictionary(), "product"),
             (subscription, subscription.bridgeDictionary(), "subscription"),
+            (offerSignature, offerSignature.bridgeDictionary(), "offerSignature"),
+            (presentationPlan, presentationPlan.bridgeDictionary(), "presentationPlan"),
         ]
         let selector = NSSelectorFromString("asDictionary")
 

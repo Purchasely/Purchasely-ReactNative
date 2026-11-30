@@ -18,12 +18,9 @@
 //  none of those four keys are read by any serializer assertion here, so
 //  leaving them out does not weaken the gate.
 //
-//  PLYSubscription is NOT included here. Its `init(from:)` resolves `.product`
-//  via the SDK-internal `ProductRepository.shared.getProduct(containingPlan:)`
-//  (PLYSubscription.swift:98, ProductRepository.swift:132), which is empty in
-//  a unit test process and has no public seam to populate. Decoding always
-//  throws `PLYSubscriptionError.couldntFindProduct`, regardless of JSON. See
-//  SerializationContractTests.swift for the observed failure and the report.
+//  PLYSubscription uses the pinned 6.3.0 cache decoder fallback described
+//  below; after decoding, the fixture attaches a populated PLYProduct through
+//  the SDK model's public mutable `product` property.
 //
 
 import Foundation
