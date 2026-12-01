@@ -104,6 +104,30 @@ class PurchaselyModuleTest {
 
     // endregion
 
+    // region Custom Screens
+
+    @Test
+    fun `setCustomScreenProvider rejects a blank component name without registering a provider`() {
+        val promise = mock(Promise::class.java)
+
+        // Registering would hop to the UI thread, which throws in a JVM test.
+        purchaselyModule.setCustomScreenProvider("  ", promise)
+
+        verify(promise).reject(org.mockito.ArgumentMatchers.eq("ARG_INVALID"), org.mockito.ArgumentMatchers.anyString())
+        verify(promise, never()).resolve(org.mockito.ArgumentMatchers.any())
+    }
+
+    @Test
+    fun `navigation calls ignore an unknown customScreenId`() {
+        // Each call returns before the UI thread hop, which would throw in a JVM test.
+        purchaselyModule.executeConnection("ply_cs_unknown", "continue")
+        purchaselyModule.executeConnection("ply_cs_unknown", null)
+        purchaselyModule.customScreenBack("ply_cs_unknown")
+        purchaselyModule.customScreenClose("ply_cs_unknown")
+    }
+
+    // endregion
+
     // region user subscription status
 
     @Test
