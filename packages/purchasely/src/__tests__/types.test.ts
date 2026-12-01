@@ -197,7 +197,7 @@ describe('Purchasely Types', () => {
         // [PAR-24] cumulatedRevenuesInUSD / subscriptionDurationIn{Days,Weeks,Months}
         // were commented out of the type despite Android's native
         // PLYSubscription.toMap() providing them. Reactivated as optional
-        // (Android-only; iOS's PLYSubscription+Hybrid.m never emits them).
+        // (Android-only; the iOS subscription serializer never emits them).
         it('should accept the Android-only revenue/duration fields when present', () => {
             const subscription: PLYSubscription = {
                 purchaseToken: 'token-123',

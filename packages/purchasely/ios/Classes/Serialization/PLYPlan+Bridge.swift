@@ -1,0 +1,126 @@
+//
+//  PLYPlan+Bridge.swift
+//  Serializes a PLYPlan for the React Native bridge.
+//  Ported from PLYPlan+Hybrid.m. The key set, the per-key absence policy and
+//  the value types are a client contract — see SerializationContractTests and
+//  types.ts.
+//
+//  `bridgeDictionary()` is the typed Swift implementation. The public
+//  Objective-C `asDictionary` selector forwards here for compatibility.
+//
+
+import Foundation
+import Purchasely
+#if SWIFT_PACKAGE
+import ReactNativePurchaselyBridge
+#endif
+
+extension PLYPlan {
+
+    @objc(isEligibleForIntroductoryOffer:)
+    func hybridIsEligibleForIntroductoryOffer(completion: @escaping (Bool) -> Void) {
+        isUserEligibleForIntroductoryOffer(completion: completion)
+    }
+
+    @objc(asDictionary)
+    func hybridAsDictionary() -> NSDictionary {
+        bridgeDictionary() as NSDictionary
+    }
+
+    func bridgeDictionary() -> [String: Any] {
+        var dict: [String: Any] = [:]
+
+        dict["vendorId"] = vendorId
+        // [RN-W-07] Always emit hasIntroductoryPrice/hasFreeTrial as real
+        // booleans — the TS types are required (non-optional).
+        dict["hasIntroductoryPrice"] = hasIntroductoryPrice
+        dict["type"] = type.rawValue
+        dict["hasFreeTrial"] = hasFreeTrial
+
+        // basePlanId is a Google Play concept; App Store has no equivalent on
+        // PLYPlan, so the key is omitted.
+
+        // Promotional-offer price fields: iOS PLYPlan has no public accessor
+        // for a promotional offer's localized price/duration/period — only
+        // the introductory-offer accessors below exist. Emit safe defaults
+        // so the RN keys are always present, per PLYPlan+Hybrid.m.
+        dict["hasOfferPrice"] = false
+        dict["offerPrice"] = ""
+        dict["offerAmount"] = 0
+        dict["offerDuration"] = ""
+        dict["offerPeriod"] = ""
+
+        if let name {
+            dict["name"] = name
+        }
+
+        if let appleProductId {
+            dict["productId"] = appleProductId
+        }
+
+        if let price = localizedFullPrice(language: nil) {
+            dict["price"] = price
+        }
+
+        if let amount {
+            dict["amount"] = amount
+        }
+
+        if let localizedAmount = localizedPrice(language: nil) {
+            dict["localizedAmount"] = localizedAmount
+        }
+
+        if let introAmount {
+            dict["introAmount"] = introAmount
+        }
+
+        if let currencyCode {
+            dict["currencyCode"] = currencyCode
+        }
+
+        if let currencySymbol {
+            dict["currencySymbol"] = currencySymbol
+        }
+
+        // `period` is the accessor name, but PLYPlan also has a real `period`
+        // property with a different value (Global Constraint 0 shadow trap:
+        // verified via awk '/class PLYPlan :/,/^}/' against the .swiftinterface
+        // extension block). A local named `period` here would silently ship
+        // the wrong string if a later edit hoists this write out of the
+        // if-let, so the local is named localizedPeriodValue instead.
+        if let localizedPeriodValue = localizedPeriod(language: nil) {
+            dict["period"] = localizedPeriodValue
+        }
+
+        if let introPrice = localizedFullIntroductoryPrice(language: nil) {
+            dict["introPrice"] = introPrice
+        }
+
+        if let introDuration = localizedIntroductoryDuration(language: nil) {
+            dict["introDuration"] = introDuration
+        }
+
+        if let introPeriod = localizedIntroductoryPeriod(language: nil) {
+            dict["introPeriod"] = introPeriod
+        }
+
+        // Apple-only (iOS 26.4+) multi-period commitment installments. Empty
+        // on other stores / non-committed plans — key omitted (Constraint 6:
+        // `count > 0` on a non-optional array, not `if let`).
+        if !commitmentInfo.isEmpty {
+            dict["commitmentInfo"] = commitmentInfo.map { info -> [String: Any] in
+                [
+                    "billingPlanType": PLYBillingPlanTypeToRNString(info.billingPlanType),
+                    "billingPrice": info.billingPrice,
+                    "billingPeriod": info.billingPeriod,
+                    "totalPrice": info.totalPrice,
+                    "totalPeriod": info.totalPeriod,
+                    "totalDuration": info.totalDuration,
+                ]
+            }
+        }
+
+        return dict
+    }
+
+}

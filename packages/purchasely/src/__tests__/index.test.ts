@@ -687,7 +687,17 @@ describe('Purchasely SDK', () => {
 
     describe('Subscriptions', () => {
         it('should get user subscriptions', async () => {
-            await Purchasely.userSubscriptions()
+            const nativeSubscriptions = [
+                {
+                    plan: { vendorId: 'PLAN_MONTHLY' },
+                    product: { vendorId: 'PRODUCT_MONTHLY' },
+                    subscriptionSource: 1,
+                    nextRenewalDate: '2026-07-01T12:34:56+0000',
+                },
+            ]
+            mockedPurchasely.userSubscriptions.mockResolvedValueOnce(nativeSubscriptions)
+
+            await expect(Purchasely.userSubscriptions()).resolves.toEqual(nativeSubscriptions)
             expect(mockedPurchasely.userSubscriptions).toHaveBeenCalledWith(false)
         })
 
