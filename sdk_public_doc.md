@@ -1050,6 +1050,11 @@ removes the provider.
   subclass, or a `reactNativeFactory` property (React Native 0.79+ and Expo
   templates). Without one, the step does not show and a warning is logged.
 - A Custom Screen is not shown inside a `PLYPresentationView`.
+- iOS: `back()` closes the whole flow. To go back one step, use a connection
+  that goes back.
+- A `CLIENT` presentation displayed outside a flow: on Android, `close()` does
+  not close it (use `back()`); on iOS, `display()` does not resolve after
+  `close()`. Prefer a flow.
 
 ---
 
