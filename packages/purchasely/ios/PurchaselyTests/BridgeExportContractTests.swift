@@ -56,6 +56,8 @@ final class BridgeExportContractTests: XCTestCase {
         "unregisterActionInterceptor", "completeActionInterceptor",
         "startUserSubscriptionStatusListener", "stopUserSubscriptionStatusListener",
         "emit", "signPromotionalOfferWithToken", "exposedPresentation",
+        "setCustomScreenProvider", "removeCustomScreenProvider",
+        "executeConnection", "customScreenBack", "customScreenClose",
     ]
 
     /// The 12 event names. `src/` subscribes to these by string.
@@ -166,6 +168,11 @@ final class BridgeExportContractTests: XCTestCase {
         "clientPresentationDisplayed": "clientPresentationDisplayed:",
         "closeAllScreens": "closeAllScreens",
         "closePresentation": "closePresentation:",
+        "customScreenBack": "customScreenBack:",
+        "customScreenClose": "customScreenClose:",
+        "executeConnection": "executeConnection:connectionId:",
+        "removeCustomScreenProvider": "removeCustomScreenProvider",
+        "setCustomScreenProvider": "setCustomScreenProvider:resolve:reject:",
         "completeActionInterceptor": "completeActionInterceptor:result:",
         "decrementUserAttribute": "decrementUserAttribute:value:legalBasis:",
         "displayPresentation": "displayPresentation:payload:transition:resolve:reject:",

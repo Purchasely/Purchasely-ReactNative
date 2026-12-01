@@ -86,6 +86,7 @@ let packageTargets: [Target] = [
             "PurchaselyViewManager.swift",
             "PurchaselyRN.swift",
             "PurchaselyRN+Attributes.swift",
+            "PurchaselyRN+CustomScreens.swift",
             "PurchaselyRN+Interceptors.swift",
             "PurchaselyRN+Lifecycle.swift",
             "PurchaselyRN+Presentations.swift",

@@ -133,6 +133,7 @@ final class BridgePresentationsTests: XCTestCase {
         XCTAssertNil(map["audienceId"])
         XCTAssertNil(map["campaignId"])
         XCTAssertNil(map["metadata"], "metadata is nil on the fake, so the key must be absent")
+        XCTAssertEqual((map["connections"] as? [Any])?.count, 0, "connections is always an array")
     }
 
     func testPresentationToMapIncludesOptionalFieldsWhenPresent() {

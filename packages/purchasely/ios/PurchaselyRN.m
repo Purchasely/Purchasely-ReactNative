@@ -245,6 +245,19 @@ RCT_EXTERN_METHOD(clientPresentationDisplayed:(NSDictionary<NSString *, id> * _N
 
 RCT_EXTERN_METHOD(clientPresentationClosed:(NSDictionary<NSString *, id> * _Nullable)presentationMap)
 
+RCT_EXTERN_METHOD(setCustomScreenProvider:(NSString * _Nonnull)componentName
+                  resolve:(RCTPromiseResolveBlock)resolve
+                  reject:(RCTPromiseRejectBlock)reject)
+
+RCT_EXTERN_METHOD(removeCustomScreenProvider)
+
+RCT_EXTERN_METHOD(executeConnection:(NSString * _Nonnull)customScreenId
+                  connectionId:(NSString * _Nullable)connectionId)
+
+RCT_EXTERN_METHOD(customScreenBack:(NSString * _Nonnull)customScreenId)
+
+RCT_EXTERN_METHOD(customScreenClose:(NSString * _Nonnull)customScreenId)
+
 RCT_EXTERN_METHOD(registerActionInterceptor:(NSString *)kind)
 
 RCT_EXTERN_METHOD(unregisterActionInterceptor:(NSString *)kind)
