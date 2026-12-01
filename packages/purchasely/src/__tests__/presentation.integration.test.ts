@@ -100,6 +100,7 @@ const fakePresentationPayload = {
     height: 720,
     language: 'fr',
     plans: [],
+    connections: [{ id: 'continue' }, { id: null }],
 };
 
 describe('façade · integration with native bridge', () => {
@@ -422,6 +423,7 @@ describe('façade · integration with native bridge', () => {
             const loaded = await preloadPromise;
             // Data fields of PLYPresentation are still present.
             expect(loaded.screenId).toBe('screen-abc');
+            expect(loaded.connections).toEqual([{ id: 'continue' }, { id: null }]);
             expect(loaded.placementId).toBe('home');
             // Lifecycle methods added by PLYLoadedPresentation.
             expect(typeof loaded.display).toBe('function');

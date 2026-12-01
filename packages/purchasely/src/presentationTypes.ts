@@ -120,6 +120,31 @@ export interface PLYPresentation {
     plans?: PLYPresentationPlan[] | null;
     metadata?: PLYPresentationMetadata | null;
     height?: number | null;
+    /** Exit paths of a Custom Screen flow step, as set in the Console. */
+    connections?: PLYConnection[] | null;
+    /**
+     * Set only on the presentation a Custom Screen receives in its props. It
+     * identifies that flow step for `executeConnection`, `customScreenBack`
+     * and `customScreenClose`.
+     */
+    customScreenId?: string | null;
+}
+
+/** A named exit path of a Custom Screen flow step. */
+export interface PLYConnection {
+    /** Connection id set in the Purchasely Console. */
+    id: string | null;
+}
+
+/** Registers a React component as the Custom Screen of Purchasely flows. */
+export interface PLYCustomScreenProviderOptions {
+    /** The name given to `AppRegistry.registerComponent`. */
+    componentName: string;
+}
+
+/** Initial props of the component registered as Custom Screen. */
+export interface PLYCustomScreenProps {
+    presentation: PLYPresentation;
 }
 
 /**
