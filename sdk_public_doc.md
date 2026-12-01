@@ -983,8 +983,8 @@ try {
 A campaign experiment can serve a "no screen" arm: the presentation `type` is
 `DEACTIVATED`. `display()` on it shows nothing. It resolves once with an outcome
 that holds the presentation, no error and no purchase result, and the SDK counts
-the exposure (`EXPERIMENT_EXPOSED`). The same holds for a `CLIENT` presentation,
-because the React Native bridge registers no custom screen handler.
+the exposure (`EXPERIMENT_EXPOSED`). The same holds for a `CLIENT` presentation
+when the app registered no Custom Screen provider (see below).
 
 If your app does not call `display()` (an inline placement, for example), call
 `exposed()` on the preloaded presentation at the moment the user would have seen
@@ -1001,6 +1001,55 @@ if (presentation.type === PLYPresentationType.DEACTIVATED) {
 
 `EXPERIMENT_ASSIGNED` and `EXPERIMENT_EXPOSED` events carry
 `properties.experiment_id` and `properties.experiment_variant_id`.
+
+### Custom Screens (6.4.0)
+
+A Custom Screen is a `CLIENT` screen rendered by your app: a step of a
+Purchasely flow, or a `CLIENT` presentation you `display()`. The SDK keeps the
+flow (transitions, navigation) and renders a React component of your app, on
+the app's React instance.
+
+Register the component, then its name after `start()`:
+
+```tsx
+// index.js
+AppRegistry.registerComponent('PurchaselyCustomScreen', () => PurchaselyCustomScreen);
+
+// after Purchasely.builder(...).start()
+await Purchasely.setCustomScreenProvider({ componentName: 'PurchaselyCustomScreen' });
+```
+
+The component gets the presentation of the step in its props. Navigate with it:
+
+```tsx
+import { type PLYCustomScreenProps, usePurchaselyCustomScreen } from 'react-native-purchasely';
+
+export default function PurchaselyCustomScreen(props: PLYCustomScreenProps) {
+    const { presentation, executeConnection, back, close } = usePurchaselyCustomScreen(props);
+    return (
+        <View>
+            {presentation.connections?.map((connection) => (
+                <Button key={connection.id} title={connection.id ?? ''}
+                    onPress={() => executeConnection(connection.id ?? undefined)} />
+            ))}
+            <Button title="Continue" onPress={() => executeConnection()} />
+            <Button title="Back" onPress={back} />
+            <Button title="Close" onPress={close} />
+        </View>
+    );
+}
+```
+
+`executeConnection()` without an id runs the default connection of the step.
+The same calls exist outside the hook: `Purchasely.executeConnection(presentation, id?)`,
+`Purchasely.customScreenBack(presentation)` and `Purchasely.customScreenClose(presentation)`.
+They act only on the presentation a Custom Screen received. `removeCustomScreenProvider()`
+removes the provider.
+
+- iOS finds the React root view factory on the app delegate: an `RCTAppDelegate`
+  subclass, or a `reactNativeFactory` property (React Native 0.79+ and Expo
+  templates). Without one, the step does not show and a warning is logged.
+- A Custom Screen is not shown inside a `PLYPresentationView`.
 
 ---
 
