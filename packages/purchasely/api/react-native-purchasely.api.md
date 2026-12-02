@@ -209,8 +209,17 @@ export interface Constants {
     userAttributeStringArray: number;
 }
 
+// @public
+export function customScreenBack(presentation: PLYPresentation): void;
+
+// @public
+export function customScreenClose(presentation: PLYPresentation): void;
+
 // @public (undocumented)
 type EventListenerCallback = (event: PLYEvent) => void;
+
+// @public
+export function executeConnection(presentation: PLYPresentation, connectionId?: string): void;
 
 // @public
 export function interceptAction(kind: PLYPresentationActionKind, handler: PLYActionInterceptorHandler): void;
@@ -291,6 +300,22 @@ export type PLYCommitmentProgress = {
     commitmentExpiresDate: string;
     commitmentPrice: number;
 };
+
+// @public
+export interface PLYConnection {
+    id: string | null;
+}
+
+// @public
+export interface PLYCustomScreenProps {
+    // (undocumented)
+    presentation: PLYPresentation;
+}
+
+// @public
+export interface PLYCustomScreenProviderOptions {
+    componentName: string;
+}
 
 // @public (undocumented)
 export enum PLYDataProcessingLegalBasis {
@@ -612,8 +637,10 @@ export interface PLYPresentation {
     audienceId?: string | null;
     // (undocumented)
     campaignId?: string | null;
+    connections?: PLYConnection[] | null;
     // (undocumented)
     contentId?: string | null;
+    customScreenId?: string | null;
     // (undocumented)
     flowId?: string | null;
     // (undocumented)
@@ -968,6 +995,12 @@ const Purchasely: {
     removeDefaultPresentationDismissHandler: typeof removeDefaultPresentationDismissHandler;
     clientPresentationDisplayed: (presentation: PLYPresentation) => void;
     clientPresentationClosed: (presentation: PLYPresentation) => void;
+    setCustomScreenProvider: typeof setCustomScreenProvider;
+    removeCustomScreenProvider: typeof removeCustomScreenProvider;
+    executeConnection: typeof executeConnection;
+    customScreenBack: typeof customScreenBack;
+    customScreenClose: typeof customScreenClose;
+    usePurchaselyCustomScreen: typeof usePurchaselyCustomScreen;
     addEventListener: (callback: EventListenerCallback) => EmitterSubscription;
     removeEventListener: () => void;
     listenToEvents: (callback: EventListenerCallback) => EmitterSubscription;
@@ -1118,6 +1151,9 @@ export function removeActionInterceptor(kind: PLYPresentationActionKind): void;
 export function removeAllActionInterceptors(): void;
 
 // @public
+export function removeCustomScreenProvider(): void;
+
+// @public
 export function removeDefaultPresentationDismissHandler(): void;
 
 // @public
@@ -1133,6 +1169,9 @@ export enum RunningMode {
 
 // @public (undocumented)
 type RunningModeString = 'observer' | 'full';
+
+// @public
+export function setCustomScreenProvider(options: PLYCustomScreenProviderOptions): Promise<void>;
 
 // @public
 export function setDefaultPresentationDismissHandler(handler: (outcome: PLYPresentationOutcome) => void): EmitterSubscription;
@@ -1187,6 +1226,14 @@ export enum SubscriptionSource {
     WEB_CHECKOUT_STRIPE
 }
 
+// @public
+export function usePurchaselyCustomScreen(props: PLYCustomScreenProps): {
+    presentation: PLYPresentation;
+    executeConnection: (connectionId?: string) => void;
+    back: () => void;
+    close: () => void;
+};
+
 // @public (undocumented)
 export interface UserAttributeListener {
     // (undocumented)
@@ -1219,12 +1266,12 @@ export type WebRedemptionListenerCallback = (result: PLYWebRedemptionResult) => 
 
 // Warnings were encountered during analysis:
 //
-// src/index.ts:169:36 - (ae-forgotten-export) The symbol "UserAttributeSetListenerCallback" needs to be exported by the entry point index.d.ts
-// src/index.ts:186:45 - (ae-forgotten-export) The symbol "UserAttributeRemovedListenerCallback" needs to be exported by the entry point index.d.ts
-// src/index.ts:264:45 - (ae-forgotten-export) The symbol "setUserAttributeWithDate" needs to be exported by the entry point index.d.ts
-// src/index.ts:577:6 - (ae-forgotten-export) The symbol "EventListenerCallback" needs to be exported by the entry point index.d.ts
-// src/index.ts:679:3 - (ae-forgotten-export) The symbol "PurchaseListenerCallback" needs to be exported by the entry point index.d.ts
-// src/index.ts:698:3 - (ae-forgotten-export) The symbol "UserSubscriptionStatusListenerCallback" needs to be exported by the entry point index.d.ts
+// src/index.ts:177:36 - (ae-forgotten-export) The symbol "UserAttributeSetListenerCallback" needs to be exported by the entry point index.d.ts
+// src/index.ts:194:45 - (ae-forgotten-export) The symbol "UserAttributeRemovedListenerCallback" needs to be exported by the entry point index.d.ts
+// src/index.ts:272:45 - (ae-forgotten-export) The symbol "setUserAttributeWithDate" needs to be exported by the entry point index.d.ts
+// src/index.ts:591:6 - (ae-forgotten-export) The symbol "EventListenerCallback" needs to be exported by the entry point index.d.ts
+// src/index.ts:694:3 - (ae-forgotten-export) The symbol "PurchaseListenerCallback" needs to be exported by the entry point index.d.ts
+// src/index.ts:713:3 - (ae-forgotten-export) The symbol "UserSubscriptionStatusListenerCallback" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

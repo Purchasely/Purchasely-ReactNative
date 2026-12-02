@@ -47,6 +47,7 @@ function normalizePresentation(raw: any): PLYPresentation | null {
         plans: raw.plans ?? null,
         metadata: raw.metadata ?? null,
         height: raw.height ?? null,
+        connections: raw.connections ?? null,
     };
 }
 

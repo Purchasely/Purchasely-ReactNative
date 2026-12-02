@@ -8,6 +8,14 @@ Full changelog available at https://docs.purchasely.com/changelog/63-subscriptio
 
 ### Added
 
+- Custom Screens (BYOS): `Purchasely.setCustomScreenProvider({ componentName })`
+  renders a React component registered with `AppRegistry` for the `CLIENT`
+  steps of Purchasely flows and for a displayed `CLIENT` presentation. The
+  component gets the presentation in its props, with its `connections`, and
+  navigates with `usePurchaselyCustomScreen(props)` (`executeConnection`,
+  `back`, `close`). Also `removeCustomScreenProvider()`, `executeConnection()`,
+  `customScreenBack()` and `customScreenClose()`. `PLYPresentation` gets
+  `connections` and `customScreenId`.
 - `Purchasely.addUserSubscriptionStatusListener(callback)` and
   `removeUserSubscriptionStatusListener(subscription)`. The callback gets
   `{ isActive, reason, subscription }`: `reason` is `'PURCHASED'`,

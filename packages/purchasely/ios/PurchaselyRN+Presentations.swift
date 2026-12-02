@@ -104,6 +104,8 @@ extension PurchaselyRN {
         if let metadata = presentation.metadata {
             map["metadata"] = metadata.getRawMetadata()
         }
+        // A Set natively: sorted so both platforms deliver a stable order.
+        map["connections"] = presentation.connections.map(\.id).sorted().map { ["id": $0] }
         return map
     }
 

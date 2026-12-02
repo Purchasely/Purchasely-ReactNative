@@ -2,6 +2,7 @@ package com.reactnativepurchasely
 
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.util.Log
 import com.facebook.react.bridge.*
 import com.facebook.react.modules.core.DeviceEventManagerModule.RCTDeviceEventEmitter
@@ -1117,6 +1118,64 @@ fun decrementUserAttribute(key: String, value: Double, legalBasis: String?) {
     Purchasely.clientPresentationClosed(presentation)
   }
 
+  /** Renders the Custom Screen steps of flows with the React component [componentName]. */
+  @ReactMethod
+  fun setCustomScreenProvider(componentName: String, promise: Promise) {
+    if (componentName.isBlank()) {
+      promise.reject("ARG_INVALID", "setCustomScreenProvider: componentName cannot be blank")
+      return
+    }
+    val provider = object : PLYCustomScreenProvider {
+      override fun onCustomScreenRequested(presentation: PLYPresentation): PLYCustomScreen {
+        val customScreenId = "ply_cs_${UUID.randomUUID()}"
+        customScreenPresentations[customScreenId] = presentation
+        val props = presentation.toRNMap().apply { putString("customScreenId", customScreenId) }
+        return PLYCustomScreen.Fragment(
+          PurchaselyCustomScreenFragment.newInstance(componentName, customScreenId, Arguments.toBundle(props) ?: Bundle())
+        )
+      }
+    }
+    // The flow reads the provider on the main thread.
+    UiThreadUtil.runOnUiThread {
+      Purchasely.setCustomScreenProvider(provider)
+      promise.resolve(null)
+    }
+  }
+
+  @ReactMethod
+  fun removeCustomScreenProvider() {
+    UiThreadUtil.runOnUiThread { Purchasely.setCustomScreenProvider(null) }
+  }
+
+  private fun customScreen(customScreenId: String, call: String): PLYPresentation? {
+    val presentation = customScreenPresentations[customScreenId]
+    if (presentation == null) PLYLogger.w("[Purchasely] $call ignored: no Custom Screen $customScreenId")
+    return presentation
+  }
+
+  @ReactMethod
+  fun executeConnection(customScreenId: String, connectionId: String?) {
+    val presentation = customScreen(customScreenId, "executeConnection") ?: return
+    val connection = connectionId?.let { id -> presentation.connections.firstOrNull { it.id == id } }
+    if (connectionId != null && connection == null) {
+      PLYLogger.w("[Purchasely] executeConnection ignored: no connection $connectionId on ${presentation.screenId}")
+      return
+    }
+    UiThreadUtil.runOnUiThread { presentation.execute(connection) }
+  }
+
+  @ReactMethod
+  fun customScreenBack(customScreenId: String) {
+    val presentation = customScreen(customScreenId, "customScreenBack") ?: return
+    UiThreadUtil.runOnUiThread { presentation.back() }
+  }
+
+  @ReactMethod
+  fun customScreenClose(customScreenId: String) {
+    val presentation = customScreen(customScreenId, "customScreenClose") ?: return
+    UiThreadUtil.runOnUiThread { presentation.close() }
+  }
+
   /** Register an interceptor for a given action kind. */
   @ReactMethod
   fun registerActionInterceptor(kind: String) {
@@ -1448,6 +1507,13 @@ fun decrementUserAttribute(key: String, value: Double, legalBasis: String?) {
       activeLoadedPresentations.remove(requestId)
     }
 
+    /** Presentations of the Custom Screens on display, by the id their props carry. */
+    private val customScreenPresentations = ConcurrentHashMap<String, PLYPresentation>()
+
+    fun releaseCustomScreen(customScreenId: String) {
+      customScreenPresentations.remove(customScreenId)
+    }
+
     /** Pending interceptor callbacks, resolved when JS calls completeActionInterceptor. */
     private val pendingActionInterceptors =
       ConcurrentHashMap<String, CompletableDeferred<PLYInterceptResult>>()
@@ -1537,6 +1603,8 @@ fun decrementUserAttribute(key: String, value: Double, legalBasis: String?) {
         map.putArray("plans", Arguments.makeNativeArray(planMaps))
       }
       metadata?.let { map.putMap("metadata", Arguments.makeNativeMap(it.toRNMetadataMap())) }
+      val connectionMaps = connections.map { Arguments.createMap().apply { putString("id", it.id) } }
+      map.putArray("connections", Arguments.makeNativeArray(connectionMaps))
       return map
     }
 

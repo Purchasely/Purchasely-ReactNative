@@ -32,6 +32,7 @@ export const HomeScreen: React.FC<NativeStackScreenProps<any>> = ({
     // Boutons d'exemples
     const buttons = [
         { title: 'Display PLYPresentation', onPress: () => onPressPresentation() },
+        { title: 'Display Custom Screen flow', onPress: () => onPressCustomScreenFlow() },
         { title: 'Preload PLYPresentation', onPress: () => onPressPreload() },
         { title: 'Display Nested View', onPress: () => onPressNestedView() },
         {
@@ -83,6 +84,14 @@ export const HomeScreen: React.FC<NativeStackScreenProps<any>> = ({
         } catch (e) {
             console.error(e)
         }
+    }
+
+    const onPressCustomScreenFlow = async () => {
+        // Placement `byos` opens a flow whose second step is a Custom Screen.
+        const request = PLYPresentationBuilder.placement('byos').build()
+        currentRequest.current = request
+        const outcome = await request.display()
+        console.log('[CustomScreen] flow dismissed', outcome)
     }
 
     const onPressPreload = async () => {

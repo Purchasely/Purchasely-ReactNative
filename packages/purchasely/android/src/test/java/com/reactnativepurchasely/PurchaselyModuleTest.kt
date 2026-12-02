@@ -6,19 +6,25 @@ import com.facebook.react.bridge.JavaOnlyMap
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReadableArray
+import com.facebook.react.bridge.UiThreadUtil
 import io.purchasely.ext.*
 import io.purchasely.models.PLYWebRedemptionContext
 import io.purchasely.models.PLYWebRedemptionResult
+import io.purchasely.ext.presentation.PLYPresentation
 import io.purchasely.ext.presentation.PLYPresentationBase
 import io.purchasely.ext.presentation.PLYPresentationType
 import io.purchasely.storage.userData.PLYUserAttributeSource
 import io.purchasely.storage.userData.PLYUserAttributeType
 import io.purchasely.views.presentation.PLYThemeMode
+import io.mockk.Called
 import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
+import io.mockk.mockk
 import io.mockk.mockkObject
+import io.mockk.mockkStatic
 import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
 import io.mockk.verify as mockkVerify
 import org.junit.Assert.*
 import org.junit.Before
@@ -100,6 +106,126 @@ class PurchaselyModuleTest {
         purchaselyModule.exposedPresentation(null, promise)
 
         verify(promise).reject(org.mockito.ArgumentMatchers.eq("ARG_INVALID"), org.mockito.ArgumentMatchers.anyString())
+    }
+
+    // endregion
+
+    // region Custom Screens
+
+    @Test
+    fun `setCustomScreenProvider rejects a blank component name without registering a provider`() {
+        val promise = mock(Promise::class.java)
+
+        // Registering would hop to the UI thread, which throws in a JVM test.
+        purchaselyModule.setCustomScreenProvider("  ", promise)
+
+        verify(promise).reject(org.mockito.ArgumentMatchers.eq("ARG_INVALID"), org.mockito.ArgumentMatchers.anyString())
+        verify(promise, never()).resolve(org.mockito.ArgumentMatchers.any())
+    }
+
+    @Test
+    fun `navigation calls ignore an unknown customScreenId`() {
+        // Each call returns before the UI thread hop, which would throw in a JVM test.
+        purchaselyModule.executeConnection("ply_cs_unknown", "continue")
+        purchaselyModule.executeConnection("ply_cs_unknown", null)
+        purchaselyModule.customScreenBack("ply_cs_unknown")
+        purchaselyModule.customScreenClose("ply_cs_unknown")
+    }
+
+    @Test
+    fun `executeConnection runs the named connection of the Custom Screen`() {
+        val presentation = customScreenPresentation("continue", "skip")
+
+        withCustomScreen(presentation) { customScreenId ->
+            purchaselyModule.executeConnection(customScreenId, "skip")
+        }
+
+        mockkVerify(exactly = 1) { presentation.execute(PLYConnection(id = "skip")) }
+    }
+
+    @Test
+    fun `executeConnection with no connection id runs the default connection`() {
+        val presentation = customScreenPresentation("continue")
+
+        withCustomScreen(presentation) { customScreenId ->
+            purchaselyModule.executeConnection(customScreenId, null)
+        }
+
+        mockkVerify(exactly = 1) { presentation.execute(null) }
+    }
+
+    @Test
+    fun `executeConnection ignores a connection the Custom Screen does not have`() {
+        val presentation = customScreenPresentation("continue")
+
+        withCustomScreen(presentation) { customScreenId ->
+            purchaselyModule.executeConnection(customScreenId, "missing")
+        }
+
+        mockkVerify(exactly = 0) { presentation.execute(any()) }
+    }
+
+    @Test
+    fun `customScreenBack goes back from the Custom Screen`() {
+        val presentation = customScreenPresentation()
+
+        withCustomScreen(presentation) { customScreenId ->
+            purchaselyModule.customScreenBack(customScreenId)
+        }
+
+        mockkVerify(exactly = 1) { presentation.back() }
+    }
+
+    @Test
+    fun `customScreenClose closes the Custom Screen`() {
+        val presentation = customScreenPresentation()
+
+        withCustomScreen(presentation) { customScreenId ->
+            purchaselyModule.customScreenClose(customScreenId)
+        }
+
+        mockkVerify(exactly = 1) { presentation.close() }
+    }
+
+    @Test
+    fun `navigation calls ignore a released Custom Screen`() {
+        val presentation = customScreenPresentation("continue")
+
+        withCustomScreen(presentation) { customScreenId ->
+            PurchaselyModule.releaseCustomScreen(customScreenId)
+            purchaselyModule.executeConnection(customScreenId, "continue")
+            purchaselyModule.customScreenBack(customScreenId)
+            purchaselyModule.customScreenClose(customScreenId)
+        }
+
+        mockkVerify { presentation wasNot Called }
+    }
+
+    private fun customScreenPresentation(vararg connectionIds: String): PLYPresentation =
+        mockk(relaxed = true) {
+            every { connections } returns connectionIds.map { PLYConnection(id = it) }
+        }
+
+    /**
+     * Registers [presentation] as a Custom Screen on display, as the provider does, and runs
+     * [block] with the UI thread hop done inline.
+     */
+    private fun withCustomScreen(presentation: PLYPresentation, block: (customScreenId: String) -> Unit) {
+        val customScreenId = "ply_cs_test"
+        val registryField = PurchaselyModule::class.java
+            .getDeclaredField("customScreenPresentations")
+            .apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val registry = registryField.get(null) as MutableMap<String, PLYPresentation>
+        registry[customScreenId] = presentation
+        mockkStatic(UiThreadUtil::class)
+        try {
+            every { UiThreadUtil.runOnUiThread(any()) } answers { firstArg<Runnable>().run(); true }
+            block(customScreenId)
+        } finally {
+            unmockkStatic(UiThreadUtil::class)
+            PurchaselyModule.releaseCustomScreen(customScreenId)
+        }
     }
 
     // endregion

@@ -67,6 +67,10 @@ function App(): React.JSX.Element {
             console.error('Purchasely SDK initialization failed.')
         } else {
             console.info('Purchasely SDK initialized successfully.')
+            // Renders the Custom Screen steps of flows (registered in index.js).
+            await Purchasely.setCustomScreenProvider({
+                componentName: 'PurchaselyCustomScreen',
+            })
         }
 
         // logout the user
