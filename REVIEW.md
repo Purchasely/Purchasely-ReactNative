@@ -77,7 +77,11 @@ two rows, the more specific row wins. Section 5 gives the paths of each area in 
 ## 3. Rules
 
 1. **Do not count the author as a reviewer.** Do not count an agent as a reviewer. Its review
-   is evidence for the human reviewers.
+   is evidence for the human reviewers. One exception: for T0 and T1, an auto-approval from
+   Greptile on the head commit counts as the approval of section 1. `.greptile/config.json`
+   limits the auto-approval to the PRs with the label `tier:T0` or `tier:T1`. The person who
+   merges checks that the tier label agrees with the matrix. For T2 and T3, a Greptile approval
+   does not count.
 2. **Bind the checks to the head commit.** Before the merge, the required checks ran on the
    head commit and passed. A skipped check is not a pass: start the run again (section 5 says
    how).
