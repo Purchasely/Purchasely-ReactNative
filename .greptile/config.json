@@ -1,0 +1,12 @@
+{
+  "autoReview": ["open", "push", "rebase"],
+  "autoApprove": {
+    "enabled": true,
+    "riskCeiling": "medium",
+    "filters": {
+      "labels": ["tier:T0", "tier:T1"],
+      "disabledLabels": ["tier:T2", "tier:T3", "do-not-merge", "manual-review"]
+    }
+  },
+  "instructions": "Each PR has a tier label (tier:T0 to tier:T3) and a Tier section in its body. REVIEW.md defines the tiers (section 1) and the matrix of areas (section 2). For tier:T0 and tier:T1 (docs, tests, sample app UI, an internal refactor, a small contained fix): a style remark, a wording remark or an optional improvement is a nit. Do not lower the Confidence Score for a nit. Give 5/5 when no finding can break a behavior. For tier:T2 and tier:T3: apply the full review. If the diff matches a higher tier than its label in the REVIEW.md matrix, say so in the summary and do not give 5/5."
+}
