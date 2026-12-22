@@ -138,6 +138,6 @@ before you open a PR, and give the tier in the PR body.
 ## Agent tooling
 
 - Prefer `fd`, `rg`, `ast-grep`, `jq`, `yq`. If `rg` is broken in a sandbox, use `grep -rn`.
-- Use git worktrees and sub-agents to parallelize.
+- Use git worktrees for parallel branches. Use sub-agents only for large, independent pieces of work. Do small edits, file reads and checks in the main session.
 - Scope changes to what was requested. Do not touch adjacent files or upgrade dependencies unless asked.
-- Before you report a task as done: run lint, typecheck and tests, check real CI status, and list each deliverable with its true status.
+- Before you report a task as done: run lint, typecheck and the tests of the code that you changed, check real CI status (CI runs the full suite), and list each deliverable with its true status.
