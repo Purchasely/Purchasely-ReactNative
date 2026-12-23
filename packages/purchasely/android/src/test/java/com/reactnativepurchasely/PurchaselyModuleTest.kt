@@ -7,6 +7,7 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.UiThreadUtil
+import com.facebook.react.modules.core.DeviceEventManagerModule.RCTDeviceEventEmitter
 import io.purchasely.ext.*
 import io.purchasely.models.PLYWebRedemptionContext
 import io.purchasely.models.PLYWebRedemptionResult
@@ -399,6 +400,7 @@ class PurchaselyModuleTest {
         assertTrue(constants.containsKey("iterableUserId"))
         assertTrue(constants.containsKey("iterableUserEmail"))
         assertTrue(constants.containsKey("atInternetIdClient"))
+        assertEquals(Attribute.PIANO_VISITOR_ID.ordinal, constants["pianoVisitorId"])
         assertTrue(constants.containsKey("amplitudeUserId"))
         assertTrue(constants.containsKey("amplitudeDeviceId"))
         assertTrue(constants.containsKey("mparticleUserId"))
@@ -712,6 +714,57 @@ class PurchaselyModuleTest {
             argumentsStatic.close()
             purchaselyStatic.close()
         }
+    }
+
+    // endregion
+
+    // region Forms and map attributes
+
+    // As above, the native map and array are JNI-backed: the mocked Arguments returns null for
+    // them, so these tests assert what is handed over.
+
+    @Test
+    fun `a submitted form reaches JS with each value type kept`() {
+        val emitter = mock(RCTDeviceEventEmitter::class.java)
+        org.mockito.Mockito.`when`(reactContext.getJSModule(RCTDeviceEventEmitter::class.java)).thenReturn(emitter)
+        val body = JavaOnlyMap()
+
+        mockStatic(Arguments::class.java).use { argumentsStatic ->
+            argumentsStatic.`when`<Any> { Arguments.createMap() }.thenReturn(body)
+
+            purchaselyModule.formListener.onFormSubmitted(
+                "form_1",
+                mapOf("email" to "a@b.co", "newsletter" to true, "goals" to listOf("run", "swim")),
+                null
+            )
+
+            argumentsStatic.verify { Arguments.makeNativeArray(listOf("run", "swim")) }
+            argumentsStatic.verify {
+                Arguments.makeNativeMap(mapOf("email" to "a@b.co", "newsletter" to true, "goals" to null))
+            }
+        }
+
+        assertEquals("form_1", body.getString("formId"))
+        assertTrue(body.hasKey("values"))
+        assertFalse(body.hasKey("presentation"))
+        verify(emitter).emit("FORM_LISTENER", body)
+    }
+
+    @Test
+    fun `getBuiltInAttribute resolves a map attribute as a native map, not a raw java map`() {
+        val promise = mock(Promise::class.java)
+        val holdout = mapOf("in_holdout" to true, "version" to 2)
+
+        mockStatic(Purchasely::class.java).use { purchaselyStatic ->
+            mockStatic(Arguments::class.java).use { argumentsStatic ->
+                purchaselyStatic.`when`<Any> { Purchasely.getBuiltInAttribute("ply_holdout") }.thenReturn(holdout)
+
+                purchaselyModule.getBuiltInAttribute("ply_holdout", promise)
+
+                argumentsStatic.verify { Arguments.makeNativeMap(mapOf("in_holdout" to true, "version" to 2.0)) }
+            }
+        }
+        verify(promise, never()).resolve(holdout)
     }
 
     // endregion

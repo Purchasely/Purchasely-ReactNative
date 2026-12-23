@@ -82,6 +82,16 @@ class PurchaselyModule internal constructor(context: ReactApplicationContext) : 
     }
   }
 
+  internal val formListener: FormListener = object: FormListener {
+    override fun onFormSubmitted(formId: String, values: Map<String, Any>, presentation: PLYPresentation?) {
+      val params = Arguments.createMap()
+      params.putString("formId", formId)
+      params.putMap("values", Arguments.makeNativeMap(values.mapValues { getUserAttributeValueForRN(it.value) }))
+      presentation?.let { params.putMap("presentation", it.toRNMap()) }
+      sendEvent(reactApplicationContext, "FORM_LISTENER", params)
+    }
+  }
+
   /**
    * Bridges [PLYWebRedemptionListener] to the `WEB_REDEMPTION_LISTENER` event.
    *
@@ -161,6 +171,7 @@ class PurchaselyModule internal constructor(context: ReactApplicationContext) : 
     constants["branchUserDeveloperIdentity"] = Attribute.BRANCH_USER_DEVELOPER_IDENTITY.ordinal
     constants["moEngageUniqueId"] = Attribute.MOENGAGE_UNIQUE_ID.ordinal
     constants["batchCustomUserId"] = Attribute.BATCH_CUSTOM_USER_ID.ordinal
+    constants["pianoVisitorId"] = Attribute.PIANO_VISITOR_ID.ordinal
     constants["sourceAppStore"] = StoreType.APPLE_APP_STORE.ordinal
     constants["sourcePlayStore"] = StoreType.GOOGLE_PLAY_STORE.ordinal
     constants["sourceHuaweiAppGallery"] = StoreType.HUAWEI_APP_GALLERY.ordinal
@@ -328,6 +339,8 @@ class PurchaselyModule internal constructor(context: ReactApplicationContext) : 
     Purchasely.purchaseListener = purchaseListener
 
     Purchasely.userAttributeListener = userAttributeListener
+
+    Purchasely.formListener = formListener
   }
 
   @ReactMethod
@@ -698,6 +711,8 @@ fun decrementUserAttribute(key: String, value: Double, legalBasis: String?) {
       // Normalize each element first so Int/Float land as Double, matching scalars.
       is Array<*> -> Arguments.makeNativeArray(value.map { getUserAttributeValueForRN(it) })
       is List<*> -> Arguments.makeNativeArray(value.map { getUserAttributeValueForRN(it) })
+      // `ply_holdout`: promise.resolve() does not accept a raw Map either.
+      is Map<*, *> -> Arguments.makeNativeMap(value.entries.associate { it.key.toString() to getUserAttributeValueForRN(it.value) })
       else -> value
     }
   }

@@ -40,6 +40,7 @@ export const mockConstants = {
     branchUserDeveloperIdentity: 18,
     moEngageUniqueId: 19,
     batchCustomUserId: 20,
+    pianoVisitorId: 23,
     consumable: 0,
     nonConsumable: 1,
     autoRenewingSubscription: 2,

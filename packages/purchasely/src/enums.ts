@@ -46,6 +46,7 @@ export enum Attributes {
   SENDINBLUE_USER_EMAIL = constants.sendinblueUserEmail,
   ITERABLE_USER_ID = constants.iterableUserId,
   ITERABLE_USER_EMAIL = constants.iterableUserEmail,
+  /** @deprecated Use {@link Attributes.PIANO_VISITOR_ID}. AT Internet is now Piano Analytics. */
   AT_INTERNET_ID_CLIENT = constants.atInternetIdClient,
   AMPLITUDE_USER_ID = constants.amplitudeUserId,
   AMPLITUDE_DEVICE_ID = constants.amplitudeDeviceId,
@@ -55,6 +56,8 @@ export enum Attributes {
   BRANCH_DEVELOPER_IDENTITY = constants.branchUserDeveloperIdentity,
   MOENGAGE_UNIQUE_ID = constants.moEngageUniqueId,
   BATCH_CUSTOM_USER_ID = constants.batchCustomUserId,
+  /** The Piano Analytics visitor id. New in 6.4.0. */
+  PIANO_VISITOR_ID = constants.pianoVisitorId,
 }
 
 export enum PlanType {

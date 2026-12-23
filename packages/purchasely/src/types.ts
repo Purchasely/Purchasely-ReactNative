@@ -444,6 +444,8 @@ export type PLYEventProperties = {
   experiment_id?: string;
   /** The arm of `experiment_id` the user got. New in 6.3.0. */
   experiment_variant_id?: string;
+  /** The name of the quiz or select. Set on `OPTIONS_VALIDATED`. New in 6.4.0. */
+  component_name?: string;
 };
 
 /** Why the SDK sends a {@link PLYUserSubscriptionStatus}. */

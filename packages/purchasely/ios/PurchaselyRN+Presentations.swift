@@ -803,6 +803,17 @@ extension PurchaselyRN {
         sendEvent(withName: "USER_ATTRIBUTE_REMOVED_LISTENER", body: ["key": key, "source": source.rawValue])
     }
 
+    // PLYFormDelegate. The SDK keeps a strong reference; the next start()
+    // replaces it.
+    public func onFormSubmitted(formId: String, values: [String: Any], presentation: (any PLYPresentation)?) {
+        guard shouldEmit else { return }
+        var body: [String: Any] = ["formId": formId, "values": values]
+        if let presentation {
+            body["presentation"] = Self.presentationToMap(presentation)
+        }
+        sendEvent(withName: "FORM_LISTENER", body: body)
+    }
+
     // PLYWebRedemptionDelegate. PurchaselyRN.m:1391-1403. `context` and
     // `context.subscription` are separately nullable in the emitted body.
     public func webRedemptionCompleted(result: PLYWebRedemptionResult) {

@@ -2,12 +2,20 @@
 
 All notable changes to `react-native-purchasely` are documented in this file.
 
-## [Unreleased]
+## [6.4.0]
 
-Full changelog available at https://docs.purchasely.com/changelog/63-subscription-status-listener.
+Native SDKs: iOS 6.4.0 and Android 6.4.0. Full changelog available at
+https://docs.purchasely.com/changelog.
 
 ### Added
 
+- Forms: `Purchasely.addFormListener(callback)` and `removeFormListener()`. The
+  callback gets `{ formId, values, presentation }` when the user submits a form
+  of a screen, or validates a quiz. A value is a `boolean` for a switch, a
+  `string[]` for a question with several answers, and a `string` for any other
+  field. Text fields and forms need no other code.
+- `Attributes.PIANO_VISITOR_ID`, for Piano Analytics, on iOS and Android.
+- `component_name` in the properties of the `OPTIONS_VALIDATED` event.
 - Custom Screens (BYOS): `Purchasely.setCustomScreenProvider({ componentName })`
   renders a React component registered with `AppRegistry` for the `CLIENT`
   steps of Purchasely flows and for a displayed `CLIENT` presentation. The
@@ -16,6 +24,43 @@ Full changelog available at https://docs.purchasely.com/changelog/63-subscriptio
   `back`, `close`). Also `removeCustomScreenProvider()`, `executeConnection()`,
   `customScreenBack()` and `customScreenClose()`. `PLYPresentation` gets
   `connections` and `customScreenId`.
+
+### Changed
+
+- `userLogin` with another user while one is logged in now logs the first user
+  out and clears their user attributes. Set the attributes of the new user
+  after `userLogin`.
+- The built-in attribute `ply_campaigns` replaces `ply_experiments`,
+  `ply_number_of_campaigns_displayed`, `ply_campaigns_first_displayed_at`,
+  `ply_campaigns_last_displayed_at` and
+  `ply_campaigns_last_display_session_number`. `getBuiltInAttributes()` and
+  `getBuiltInAttribute()` no longer return them.
+- The SDK no longer saves the answers given in a screen as user attributes when
+  the user refuses the `PERSONALIZATION` purpose.
+- iOS: closing a flow sends one `PRESENTATION_CLOSED`, not one for each step.
+- iOS: campaigns that SDK events trigger no longer depend on the `ANALYTICS`
+  consent. To stop campaigns, revoke `CAMPAIGNS`.
+- iOS: bridge serialization implementations moved to Swift. The published
+  `asDictionary`, `isEligibleForIntroductoryOffer:`, and `ply_fromHex:`
+  selectors remain available; undocumented Objective-C internals, including
+  the global view-controller close category and internal transition factory,
+  were removed.
+
+### Deprecated
+
+- `Attributes.AT_INTERNET_ID_CLIENT`: use `Attributes.PIANO_VISITOR_ID`.
+
+### Fixed
+
+- Android: `getBuiltInAttribute()` returns an attribute that is an object, for
+  example `ply_holdout`. Before, the bridge could not convert it.
+
+## [6.3.0] — 2026-11-20
+
+Full changelog available at https://docs.purchasely.com/changelog/63-subscription-status-listener.
+
+### Added
+
 - `Purchasely.addUserSubscriptionStatusListener(callback)` and
   `removeUserSubscriptionStatusListener(subscription)`. The callback gets
   `{ isActive, reason, subscription }`: `reason` is `'PURCHASED'`,
@@ -34,11 +79,6 @@ Full changelog available at https://docs.purchasely.com/changelog/63-subscriptio
 
 ### Changed
 
-- iOS: bridge serialization implementations moved to Swift. The published
-  `asDictionary`, `isEligibleForIntroductoryOffer:`, and `ply_fromHex:`
-  selectors remain available; undocumented Objective-C internals, including
-  the global view-controller close category and internal transition factory,
-  were removed.
 - Android: `restoreAllProducts` and `silentRestoreAllProducts` now reject with a `BillingUnavailable` error when Google Play billing is unavailable (no Google account, old Play services). 6.2.0 resolved `false`. This comes from the native Android 6.3.0 (#1938). Add a `try/catch` (or `.catch`) before you upgrade.
 - `addPurchasedListener`, `removePurchasedListener`, `listenToPurchases` and
   `stopListeningToPurchases` are deprecated. Use

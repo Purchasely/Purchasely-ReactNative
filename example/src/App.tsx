@@ -164,6 +164,10 @@ function App(): React.JSX.Element {
             )
         }
 
+        Purchasely.addFormListener((form) => {
+            console.log('[Purchasely] Form submitted', form.formId, form.values)
+        })
+
         Purchasely.addUserAttributeSetListener(
             (attribute: PLYUserAttribute) => {
                 console.log('Attribute set:', attribute)

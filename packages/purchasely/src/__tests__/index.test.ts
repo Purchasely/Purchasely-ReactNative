@@ -161,7 +161,7 @@ describe('Purchasely SDK', () => {
                 null,
                 mockConstants.logLevelError,
                 mockConstants.runningModeObserver,
-                '6.3.0',
+                '6.4.0',
                 {}
             )
         })
@@ -951,6 +951,34 @@ describe('Purchasely SDK', () => {
             Purchasely.clearUserAttributeListener()
             expect(mockEventEmitter.removeAllListeners).toHaveBeenCalledWith('USER_ATTRIBUTE_SET_LISTENER')
             expect(mockEventEmitter.removeAllListeners).toHaveBeenCalledWith('USER_ATTRIBUTE_REMOVED_LISTENER')
+        })
+
+        it('should give the submitted form to the form listener', () => {
+            const callback = jest.fn()
+            Purchasely.addFormListener(callback)
+
+            const [event, deliver] = mockEventEmitter.addListener.mock.calls.at(-1) as any
+            expect(event).toBe('FORM_LISTENER')
+            const values = { email: 'a@b.co', newsletter: true, goals: ['run', 'swim'] }
+            deliver({ formId: 'form_1', values, presentation: { id: 'screen_1' } })
+            deliver({ formId: 'form_2', values: {} })
+
+            expect(callback).toHaveBeenNthCalledWith(1, {
+                formId: 'form_1',
+                values,
+                presentation: expect.objectContaining({ screenId: 'screen_1' }),
+            })
+            expect(callback).toHaveBeenNthCalledWith(2, {
+                formId: 'form_2',
+                values: {},
+                presentation: null,
+            })
+        })
+
+        it('should remove the form listener', () => {
+            Purchasely.removeFormListener()
+
+            expect(mockEventEmitter.removeAllListeners).toHaveBeenCalledWith('FORM_LISTENER')
         })
 
         it('should add the web redemption listener on the WEB_REDEMPTION_LISTENER event', () => {

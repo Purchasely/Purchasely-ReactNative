@@ -592,6 +592,26 @@ final class PurchaselyRNTests: XCTestCase {
                       "supportedEvents should expose the native close-requested event")
     }
 
+    func testFormSubmissionSendsTheValuesUnchanged() {
+        let recorder = RecordingBridge()
+        recorder.startObserving()
+
+        recorder.onFormSubmitted(
+            formId: "form_1",
+            values: ["email": "a@b.co", "newsletter": true, "goals": ["run", "swim"]],
+            presentation: nil
+        )
+
+        XCTAssertEqual(recorder.lastEventName, "FORM_LISTENER")
+        XCTAssertEqual(recorder.lastEventBody?["formId"] as? String, "form_1")
+        let values = recorder.lastEventBody?["values"] as? [String: Any]
+        XCTAssertEqual(values?["email"] as? String, "a@b.co")
+        XCTAssertEqual(values?["newsletter"] as? Bool, true)
+        XCTAssertEqual(values?["goals"] as? [String], ["run", "swim"])
+
+        recorder.stopObserving()
+    }
+
     func testEmitPresentationCloseRequestedForIdSendsEventWhenObserving() {
         let recorder = RecordingBridge()
         recorder.startObserving()

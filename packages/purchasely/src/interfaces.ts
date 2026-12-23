@@ -37,6 +37,7 @@ export interface Constants {
   branchUserDeveloperIdentity: number;
   moEngageUniqueId: number;
   batchCustomUserId: number;
+  pianoVisitorId: number;
   consumable: number;
   nonConsumable: number;
   autoRenewingSubscription: number;

@@ -60,12 +60,13 @@ final class BridgeExportContractTests: XCTestCase {
         "executeConnection", "customScreenBack", "customScreenClose",
     ]
 
-    /// The 12 event names. `src/` subscribes to these by string.
+    /// The 13 event names. `src/` subscribes to these by string.
     static let expectedEvents: [String] = [
         "PURCHASELY_EVENTS",
         "PURCHASE_LISTENER",
         "USER_ATTRIBUTE_SET_LISTENER",
         "USER_ATTRIBUTE_REMOVED_LISTENER",
+        "FORM_LISTENER",
         "WEB_REDEMPTION_LISTENER",
         "USER_SUBSCRIPTION_STATUS_LISTENER",
         "PURCHASELY_PRESENTATION_LOADED",
@@ -76,7 +77,7 @@ final class BridgeExportContractTests: XCTestCase {
         "PURCHASELY_ACTION_INTERCEPTED",
     ]
 
-    /// The 60 constant keys. `enums.ts:4` builds the JS enums from them, so a
+    /// The 61 constant keys. `enums.ts:4` builds the JS enums from them, so a
     /// lost key is a `undefined` enum member in a client app.
     static let expectedConstantKeys: Set<String> = [
         "logLevelDebug", "logLevelInfo", "logLevelWarn", "logLevelError",
@@ -90,7 +91,7 @@ final class BridgeExportContractTests: XCTestCase {
         "iterableUserEmail", "atInternetIdClient", "amplitudeUserId",
         "amplitudeDeviceId", "mparticleUserId", "customerIoUserId",
         "customerIoUserEmail", "branchUserDeveloperIdentity",
-        "moEngageUniqueId", "batchCustomUserId", "consumable",
+        "moEngageUniqueId", "batchCustomUserId", "pianoVisitorId", "consumable",
         "nonConsumable", "autoRenewingSubscription", "nonRenewingSubscription",
         "unknown", "runningModeObserver", "runningModeFull",
         "presentationTypeNormal", "presentationTypeFallback",
@@ -305,7 +306,7 @@ final class BridgeExportContractTests: XCTestCase {
     }
 
     func testEveryConstantIsANumberNotAnOpaqueEnumBox() {
-        // Global constraint 5. Every one of the 60 values is a numeric ordinal
+        // Global constraint 5. Every one of the 61 values is a numeric ordinal
         // today. A Swift enum written without .rawValue would arrive undefined.
         for (key, value) in Self.liveConstants() {
             XCTAssertTrue(
@@ -315,7 +316,7 @@ final class BridgeExportContractTests: XCTestCase {
         }
     }
 
-    /// The 60 constants with their exact numeric values, captured from the
+    /// The 61 constants with their exact numeric values, captured from the
     /// Objective-C module before the port.
     ///
     /// The key set alone is not enough: an ordinal can change without any key
@@ -353,6 +354,7 @@ final class BridgeExportContractTests: XCTestCase {
         "nonRenewingSubscription": 3,
         "oneSignalExternalId": 19,
         "oneSignalUserId": 21,
+        "pianoVisitorId": 22,
         "presentationTypeClient": 3,
         "presentationTypeDeactivated": 2,
         "presentationTypeFallback": 1,

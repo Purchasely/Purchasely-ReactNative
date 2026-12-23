@@ -19,8 +19,12 @@ const generateRequestId = (): string => {
     return `ply_req_${Date.now()}_${nextRequestId}`;
 };
 
-/** Normalize a native presentation payload to the {@link PLYPresentation} shape. */
-function normalizePresentation(raw: any): PLYPresentation | null {
+/**
+ * Normalize a native presentation payload to the {@link PLYPresentation} shape.
+ *
+ * @internal
+ */
+export function normalizePresentation(raw: any): PLYPresentation | null {
     if (!raw || typeof raw !== 'object') {
         return null;
     }

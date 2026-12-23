@@ -27,7 +27,7 @@ export enum Attributes {
     AMPLITUDE_USER_ID,
     // (undocumented)
     APPSFLYER_ID,
-    // (undocumented)
+    // @deprecated (undocumented)
     AT_INTERNET_ID_CLIENT,
     // (undocumented)
     BATCH_CUSTOM_USER_ID,
@@ -57,6 +57,7 @@ export enum Attributes {
     ONESIGNAL_EXTERNAL_ID,
     // (undocumented)
     ONESIGNAL_USER_ID,
+    PIANO_VISITOR_ID,
     // (undocumented)
     SENDINBLUE_USER_EMAIL
 }
@@ -146,6 +147,8 @@ export interface Constants {
     // (undocumented)
     oneSignalUserId: number;
     // (undocumented)
+    pianoVisitorId: number;
+    // (undocumented)
     presentationTypeClient: number;
     // (undocumented)
     presentationTypeDeactivated: number;
@@ -220,6 +223,9 @@ type EventListenerCallback = (event: PLYEvent) => void;
 
 // @public
 export function executeConnection(presentation: PLYPresentation, connectionId?: string): void;
+
+// @public (undocumented)
+type FormListenerCallback = (form: PLYFormSubmission) => void;
 
 // @public
 export function interceptAction(kind: PLYPresentationActionKind, handler: PLYActionInterceptorHandler): void;
@@ -474,6 +480,7 @@ export type PLYEventProperties = {
     redemption?: PLYEventPropertyRedemption;
     experiment_id?: string;
     experiment_variant_id?: string;
+    component_name?: string;
 };
 
 // @public (undocumented)
@@ -554,6 +561,16 @@ export type PLYEventPropertySubscription = {
     plan?: string;
     product?: string;
 };
+
+// @public
+export interface PLYFormSubmission {
+    formId: string;
+    presentation: PLYPresentation | null;
+    values: Record<string, PLYFormValue>;
+}
+
+// @public
+export type PLYFormValue = string | boolean | string[];
 
 // @public
 export interface PLYInterceptorInfo {
@@ -1019,6 +1036,8 @@ const Purchasely: {
         remove: () => void;
     };
     clearUserAttributeListener: () => void;
+    addFormListener: (callback: FormListenerCallback) => EmitterSubscription;
+    removeFormListener: () => void;
     addWebRedemptionListener: (callback: WebRedemptionListenerCallback) => EmitterSubscription;
     removeWebRedemptionListener: () => void;
     purchaseWithPlanVendorId: (input: PurchasePlanParameters) => Promise<PLYPlan>;
@@ -1266,12 +1285,13 @@ export type WebRedemptionListenerCallback = (result: PLYWebRedemptionResult) => 
 
 // Warnings were encountered during analysis:
 //
-// src/index.ts:177:36 - (ae-forgotten-export) The symbol "UserAttributeSetListenerCallback" needs to be exported by the entry point index.d.ts
-// src/index.ts:194:45 - (ae-forgotten-export) The symbol "UserAttributeRemovedListenerCallback" needs to be exported by the entry point index.d.ts
-// src/index.ts:272:45 - (ae-forgotten-export) The symbol "setUserAttributeWithDate" needs to be exported by the entry point index.d.ts
-// src/index.ts:591:6 - (ae-forgotten-export) The symbol "EventListenerCallback" needs to be exported by the entry point index.d.ts
-// src/index.ts:694:3 - (ae-forgotten-export) The symbol "PurchaseListenerCallback" needs to be exported by the entry point index.d.ts
-// src/index.ts:713:3 - (ae-forgotten-export) The symbol "UserSubscriptionStatusListenerCallback" needs to be exported by the entry point index.d.ts
+// src/index.ts:179:36 - (ae-forgotten-export) The symbol "UserAttributeSetListenerCallback" needs to be exported by the entry point index.d.ts
+// src/index.ts:196:45 - (ae-forgotten-export) The symbol "UserAttributeRemovedListenerCallback" needs to be exported by the entry point index.d.ts
+// src/index.ts:246:8 - (ae-forgotten-export) The symbol "FormListenerCallback" needs to be exported by the entry point index.d.ts
+// src/index.ts:304:45 - (ae-forgotten-export) The symbol "setUserAttributeWithDate" needs to be exported by the entry point index.d.ts
+// src/index.ts:623:6 - (ae-forgotten-export) The symbol "EventListenerCallback" needs to be exported by the entry point index.d.ts
+// src/index.ts:726:3 - (ae-forgotten-export) The symbol "PurchaseListenerCallback" needs to be exported by the entry point index.d.ts
+// src/index.ts:745:3 - (ae-forgotten-export) The symbol "UserSubscriptionStatusListenerCallback" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

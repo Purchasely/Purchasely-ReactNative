@@ -128,6 +128,7 @@ extension PurchaselyRN {
         // inside the `initialized` closure above.
         Purchasely.setEventDelegate(self)
         Purchasely.setUserAttributeDelegate(self)
+        Purchasely.setFormDelegate(self)
         NotificationCenter.default.addObserver(
             self, selector: #selector(purchasePerformed),
             name: Notification.Name("ply_purchasedSubscription"), object: nil
