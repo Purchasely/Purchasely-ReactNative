@@ -594,7 +594,7 @@ describe('Purchasely Types', () => {
             const event: PLYEvent = {
                 name: 'EXPERIMENT_EXPOSED',
                 properties: {
-                    sdk_version: '6.3.0',
+                    sdk_version: '6.4.0',
                     event_name: 'EXPERIMENT_EXPOSED',
                     event_created_at_ms: 1705315200000,
                     event_created_at: '2024-01-15T12:00:00Z',

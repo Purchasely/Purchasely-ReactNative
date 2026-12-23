@@ -20,6 +20,7 @@ import Purchasely
 public class PurchaselyRN: RCTEventEmitter,
                         PLYEventDelegate,
                         PLYUserAttributeDelegate,
+                        PLYFormDelegate,
                         PLYWebRedemptionDelegate,
                         PLYUserSubscriptionStatusDelegate {
     // The SDK delegates are implemented by the bridge class so its lifetime
@@ -91,6 +92,7 @@ public class PurchaselyRN: RCTEventEmitter,
             "PURCHASE_LISTENER",
             "USER_ATTRIBUTE_SET_LISTENER",
             "USER_ATTRIBUTE_REMOVED_LISTENER",
+            "FORM_LISTENER",
             "WEB_REDEMPTION_LISTENER",
             "USER_SUBSCRIPTION_STATUS_LISTENER",
             // cross-platform bridge events; the names mirror the Android bridge.
@@ -104,7 +106,7 @@ public class PurchaselyRN: RCTEventEmitter,
     }
 
     public override func constantsToExport() -> [AnyHashable: Any]! {
-        // 60 keys. enums.ts builds the JS enums from them, so every key and
+        // 61 keys. enums.ts builds the JS enums from them, so every key and
         // every value is a client contract. `.rawValue` on every enum
         // (constraint 5) — a bare enum value would be dropped by the bridge.
         // Note the QUALIFIED enum names. `PLYLogLevel` is nested under
@@ -158,6 +160,7 @@ public class PurchaselyRN: RCTEventEmitter,
             // `.moengageUniqueId` (lowercase e — .swiftinterface:1337).
             "moEngageUniqueId": Purchasely.PLYAttribute.moengageUniqueId.rawValue,
             "batchCustomUserId": Purchasely.PLYAttribute.batchCustomUserId.rawValue,
+            "pianoVisitorId": Purchasely.PLYAttribute.pianoVisitorId.rawValue,
             "consumable": PLYPlanType.consumable.rawValue,
             "nonConsumable": PLYPlanType.nonConsumable.rawValue,
             "autoRenewingSubscription": PLYPlanType.autoRenewingSubscription.rawValue,
@@ -224,6 +227,33 @@ public class PurchaselyRN: RCTEventEmitter,
             self.userSubscriptionStatusStarted = false
             Purchasely.removeUserSubscriptionStatusDelegate(self)
         }
+    }
+
+    /// The module that the SDK holds as form delegate. The SDK has no getter for it.
+    static weak var formDelegateOwner: PurchaselyRN?
+
+    // The SDK reports a set delegate as used, so only a JS listener sets it.
+    @objc(startFormListener)
+    func startFormListener() {
+        DispatchQueue.main.async {
+            Purchasely.setFormDelegate(self)
+            Self.formDelegateOwner = self
+        }
+    }
+
+    @objc(stopFormListener)
+    func stopFormListener() {
+        DispatchQueue.main.async {
+            guard Self.formDelegateOwner === self else { return }
+            Purchasely.setFormDelegate(nil)
+            Self.formDelegateOwner = nil
+        }
+    }
+
+    // A reload drops the JS listeners without a call to stopFormListener.
+    public override func invalidate() {
+        stopFormListener()
+        super.invalidate()
     }
 
     public func userSubscriptionStatusUpdated(_ status: PLYUserSubscriptionStatus) {

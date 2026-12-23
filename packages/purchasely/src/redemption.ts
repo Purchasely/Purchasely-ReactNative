@@ -1,5 +1,7 @@
-import { NativeEventEmitter, NativeModules } from 'react-native';
+import { NativeModules } from 'react-native';
 import type { EmitterSubscription } from 'react-native';
+
+import { BridgeEventEmitter } from './bridgeEventEmitter';
 
 import type { PLYWebRedemptionResult } from './types';
 
@@ -11,16 +13,16 @@ import type { PLYWebRedemptionResult } from './types';
  *
  * @internal
  */
-let redemptionEventEmitter: NativeEventEmitter | undefined;
+let redemptionEventEmitter: BridgeEventEmitter | undefined;
 
 /**
  * Constructed on first use, not at import time. `startBuilder.ts` imports
  * this module, so an emitter built at module load would be created by every
  * consumer of the builder, whether or not the app listens for a redemption.
  */
-const emitter = (): NativeEventEmitter => {
+const emitter = (): BridgeEventEmitter => {
     if (redemptionEventEmitter === undefined) {
-        redemptionEventEmitter = new NativeEventEmitter(
+        redemptionEventEmitter = new BridgeEventEmitter(
             NativeModules.Purchasely
         );
     }
@@ -90,19 +92,7 @@ export const addWebRedemptionListener = (
 /**
  * Remove every listener on the redemption event, whoever added it.
  *
- * The chain-owned handle is dropped as well. It has to be: React Native's
- * `removeAllListeners` goes straight to `RCTDeviceEventEmitter` and settles
- * the native count itself, while the per-subscription `remove()` closure is
- * left believing it still owns a listener. Calling that stale `remove()`
- * later would send a second `removeListeners(1)` for a listener already
- * accounted for.
- *
- * On iOS that is not a harmless miscount. `RCTEventEmitter` does
- * `_listenerCount = MAX(_listenerCount - count, 0)` and calls `stopObserving`
- * the moment the count reaches zero, and `stopObserving` clears the bridge's
- * `shouldEmit` flag, which gates EVERY event the module sends. One extra
- * decrement can therefore silence analytics and the presentation lifecycle
- * while their listeners are still registered.
+ * The chain-owned handle is dropped as well: it has no listener left to remove.
  */
 export const removeWebRedemptionListener = () => {
     builderSubscription = undefined;

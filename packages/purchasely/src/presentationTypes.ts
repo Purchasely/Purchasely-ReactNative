@@ -350,3 +350,27 @@ export function normalizePlan<T>(raw: T): T {
     }
     return { ...raw, type: normalized };
 }
+
+/**
+ * An answer of a form. A text field gives a `string`. A selected option gives
+ * its value: a `boolean` when the value is `true` or `false` (a switch or a
+ * radio button), else a `string`. A question with several answers gives a
+ * `string[]`.
+ */
+export type PLYFormValue = string | boolean | string[];
+
+/**
+ * A form that the user submitted, delivered to the listener you add with
+ * `Purchasely.addFormListener`. New in 6.4.0.
+ */
+export interface PLYFormSubmission {
+    /** The id of the form. Several screens can use the same id: see `presentation`. */
+    formId: string;
+    /**
+     * The answers, by field name. A field that is empty, hidden by its
+     * condition or has no selection has no key.
+     */
+    values: Record<string, PLYFormValue>;
+    /** The screen that sent the form. */
+    presentation: PLYPresentation | null;
+}

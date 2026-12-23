@@ -129,9 +129,9 @@ describe('Purchasely Enums', () => {
             expect(Attributes.CUSTOMER_IO_USER_EMAIL).toBe(mockConstants.customerIoUserEmail)
         })
 
-        it('should have all 22 expected members', () => {
+        it('should have all 23 expected members', () => {
             const members = Object.keys(Attributes).filter(key => isNaN(Number(key)))
-            expect(members).toHaveLength(22)
+            expect(members).toHaveLength(23)
         })
     })
 

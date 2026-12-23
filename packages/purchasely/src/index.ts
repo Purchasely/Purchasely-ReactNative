@@ -1,4 +1,5 @@
-import { NativeEventEmitter, NativeModules } from 'react-native';
+import { NativeModules } from 'react-native';
+import { BridgeEventEmitter } from './bridgeEventEmitter';
 import type { EmitterSubscription } from 'react-native';
 
 import { PLYPresentationView } from './components/PLYPresentationView';
@@ -30,6 +31,7 @@ import type {
 } from './types';
 import {
   PLYPresentationBuilder,
+  normalizePresentation,
   setDefaultPresentationDismissHandler,
   removeDefaultPresentationDismissHandler,
 } from './presentation';
@@ -52,13 +54,14 @@ import {
   usePurchaselyCustomScreen,
 } from './customScreen';
 import type {
+  PLYFormSubmission,
   PLYPresentation,
   PLYPresentationActionKind,
 } from './presentationTypes';
 
-const purchaselyVersion = '6.3.0';
+const purchaselyVersion = '6.4.0';
 
-const PurchaselyEventEmitter = new NativeEventEmitter(NativeModules.Purchasely);
+const PurchaselyEventEmitter = new BridgeEventEmitter(NativeModules.Purchasely);
 
 /**
  * Cross-platform start builder. Mirrors the iOS/Android contract:
@@ -263,6 +266,46 @@ const setUserAttributeListener = (listener: UserAttributeListener) => {
 const clearUserAttributeListener = () => {
   removeUserAttributeSetListener();
   removeUserAttributeRemovedListener();
+};
+
+type FormListenerCallback = (form: PLYFormSubmission) => void;
+
+/**
+ * Listen to the forms of your screens. The callback gets the form id, the
+ * answers and the screen, once for each valid submit. A quiz that the user
+ * validates is a form too. New in 6.4.0.
+ *
+ * The next actions of the button (for example, close) do not wait for the
+ * callback.
+ */
+const addFormListener = (
+  callback: FormListenerCallback
+): EmitterSubscription => {
+  const subscription = PurchaselyEventEmitter.addListener(
+    'FORM_LISTENER',
+    (form: PLYFormSubmission) => {
+      callback({
+        formId: form.formId,
+        values: form.values,
+        presentation: normalizePresentation(form.presentation),
+      });
+    }
+  );
+  const removeEmitterListener = subscription.remove.bind(subscription);
+  subscription.remove = () => {
+    removeEmitterListener();
+    if (PurchaselyEventEmitter.listenerCount('FORM_LISTENER') === 0) {
+      NativeModules.Purchasely.stopFormListener();
+    }
+  };
+  NativeModules.Purchasely.startFormListener();
+  return subscription;
+};
+
+/** Remove all the listeners added with {@link addFormListener}. */
+const removeFormListener = () => {
+  PurchaselyEventEmitter.removeAllListeners('FORM_LISTENER');
+  NativeModules.Purchasely.stopFormListener();
 };
 
 const purchaseWithPlanVendorId = ({
@@ -718,6 +761,8 @@ const Purchasely = {
   removeUserAttributeRemovedListener,
   setUserAttributeListener,
   clearUserAttributeListener,
+  addFormListener,
+  removeFormListener,
   addWebRedemptionListener,
   removeWebRedemptionListener,
   purchaseWithPlanVendorId,

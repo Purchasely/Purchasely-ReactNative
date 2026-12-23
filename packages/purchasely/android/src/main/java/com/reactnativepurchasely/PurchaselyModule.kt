@@ -20,6 +20,10 @@ import io.purchasely.storage.userData.PLYUserAttributeType
 import io.purchasely.views.presentation.PLYThemeMode
 import io.purchasely.ext.PLYDataProcessingLegalBasis
 import io.purchasely.ext.PLYDataProcessingPurpose
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.coroutines.*
 import java.text.SimpleDateFormat
 import java.util.*
@@ -80,6 +84,34 @@ class PurchaselyModule internal constructor(context: ReactApplicationContext) : 
       ))
       sendEvent(reactApplicationContext, "USER_ATTRIBUTE_REMOVED_LISTENER", params)
     }
+  }
+
+  internal val formListener: FormListener = object: FormListener {
+    override fun onFormSubmitted(formId: String, values: Map<String, Any>, presentation: PLYPresentation?) {
+      val params = Arguments.createMap()
+      params.putString("formId", formId)
+      params.putMap("values", Arguments.makeNativeMap(values.mapValues { getUserAttributeValueForRN(it.value) }))
+      presentation?.let { params.putMap("presentation", it.toRNMap()) }
+      sendEvent(reactApplicationContext, "FORM_LISTENER", params)
+    }
+  }
+
+  /** The first JS listener starts it: the SDK reports a set listener as used. Idempotent. */
+  @ReactMethod
+  fun startFormListener() {
+    Purchasely.formListener = formListener
+  }
+
+  /** The last JS listener stops it. */
+  @ReactMethod
+  fun stopFormListener() {
+    if (Purchasely.formListener === formListener) Purchasely.formListener = null
+  }
+
+  /** A reload drops the JS listeners without a call to [stopFormListener]. */
+  override fun invalidate() {
+    stopFormListener()
+    super.invalidate()
   }
 
   /**
@@ -161,6 +193,7 @@ class PurchaselyModule internal constructor(context: ReactApplicationContext) : 
     constants["branchUserDeveloperIdentity"] = Attribute.BRANCH_USER_DEVELOPER_IDENTITY.ordinal
     constants["moEngageUniqueId"] = Attribute.MOENGAGE_UNIQUE_ID.ordinal
     constants["batchCustomUserId"] = Attribute.BATCH_CUSTOM_USER_ID.ordinal
+    constants["pianoVisitorId"] = Attribute.PIANO_VISITOR_ID.ordinal
     constants["sourceAppStore"] = StoreType.APPLE_APP_STORE.ordinal
     constants["sourcePlayStore"] = StoreType.GOOGLE_PLAY_STORE.ordinal
     constants["sourceHuaweiAppGallery"] = StoreType.HUAWEI_APP_GALLERY.ordinal
@@ -328,6 +361,7 @@ class PurchaselyModule internal constructor(context: ReactApplicationContext) : 
     Purchasely.purchaseListener = purchaseListener
 
     Purchasely.userAttributeListener = userAttributeListener
+
   }
 
   @ReactMethod
@@ -688,6 +722,9 @@ fun decrementUserAttribute(key: String, value: Double, legalBasis: String?) {
           ""
         }
       }
+      // Leaves of the attributes that the SDK gives as JSON, which React Native cannot convert.
+      is JsonNull -> null
+      is JsonPrimitive -> if (value.isString) value.content else value.booleanOrNull ?: value.doubleOrNull
       is Int -> value.toDouble()
       //awful but to keep same precision so 1.2f = 1.2 double and not 1.20000056
       is Float -> value.toString().toDouble()
@@ -698,6 +735,8 @@ fun decrementUserAttribute(key: String, value: Double, legalBasis: String?) {
       // Normalize each element first so Int/Float land as Double, matching scalars.
       is Array<*> -> Arguments.makeNativeArray(value.map { getUserAttributeValueForRN(it) })
       is List<*> -> Arguments.makeNativeArray(value.map { getUserAttributeValueForRN(it) })
+      // `ply_holdout`: promise.resolve() does not accept a raw Map either.
+      is Map<*, *> -> Arguments.makeNativeMap(value.entries.associate { it.key.toString() to getUserAttributeValueForRN(it.value) })
       else -> value
     }
   }

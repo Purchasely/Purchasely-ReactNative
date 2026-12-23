@@ -164,6 +164,11 @@ function App(): React.JSX.Element {
             )
         }
 
+        Purchasely.addFormListener((form) => {
+            // The values can hold personal data: log the field names only.
+            console.log('[Purchasely] Form submitted', form.formId, Object.keys(form.values))
+        })
+
         Purchasely.addUserAttributeSetListener(
             (attribute: PLYUserAttribute) => {
                 console.log('Attribute set:', attribute)

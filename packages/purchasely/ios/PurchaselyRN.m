@@ -46,6 +46,8 @@ RCT_EXTERN_METHOD(isEligibleForIntroOffer:(NSString * _Nonnull)planVendorId
 
 RCT_EXTERN_METHOD(startUserSubscriptionStatusListener)
 RCT_EXTERN_METHOD(stopUserSubscriptionStatusListener)
+RCT_EXTERN_METHOD(startFormListener)
+RCT_EXTERN_METHOD(stopFormListener)
 RCT_EXTERN_METHOD(emit:(NSString * _Nonnull)name
                   properties:(NSDictionary * _Nullable)properties)
 
