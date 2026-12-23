@@ -608,3 +608,9 @@ jobs:
             -derivedDataPath DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             build
+
+  # The latest React Native, not the version of the example. `publish.yml` calls this
+  # file, so a release waits for it.
+  rn-latest:
+    if: github.event.action != 'labeled' || github.event.label.name == 'run-ci'
+    uses: ./.github/workflows/rn-latest.yml

@@ -123,5 +123,6 @@ This file provides the underlying native SDK versions that the React Native SDK 
 | 6.2.0   | 6.2.0       | 6.2.0           |
 | 6.3.0   | 6.3.0       | 6.3.0           |
 | 6.4.0   | 6.4.0       | 6.4.0           |
+| 6.4.1   | 6.4.0       | 6.4.0           |
 
 From 6.3.0, the iOS SDK comes from Swift Package Manager (the `Purchasely-iOS` release zip), not from the `Purchasely` pod. A React Native 0.88+ SwiftPM app gets it from the same release zip, through the same package.

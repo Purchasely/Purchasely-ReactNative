@@ -105,7 +105,9 @@ public class PurchaselyRN: RCTEventEmitter,
         ]
     }
 
-    public override func constantsToExport() -> [AnyHashable: Any]! {
+    // Not optional: `RCTEventEmitter` declares a nonnull result since React Native
+    // 0.89, and an optional override does not compile there.
+    public override func constantsToExport() -> [AnyHashable: Any] {
         // 61 keys. enums.ts builds the JS enums from them, so every key and
         // every value is a client contract. `.rawValue` on every enum
         // (constraint 5) — a bare enum value would be dropped by the bridge.

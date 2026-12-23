@@ -1,0 +1,99 @@
+name: Latest React Native
+
+# Builds a clean app on the latest stable React Native, with the packed tarballs as a
+# client installs them. The version is not pinned on purpose: a change in the React Native
+# headers can break the build of client apps while our example still builds.
+on:
+  workflow_call:
+  workflow_dispatch:
+  # A new React Native version does not open a PR here.
+  schedule:
+    - cron: '0 5 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Latest React Native (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: iOS
+            os: macos-latest
+          - platform: Android
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      APP_DIR: ${{ github.workspace }}/../RNLatestTest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Pack the packages
+        run: |
+          set -euo pipefail
+          yarn all:prepare
+          for package in purchasely google android-player; do
+            (cd "packages/$package" && npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP")
+          done
+
+      - name: Create the app
+        run: |
+          set -euo pipefail
+          npx --yes @react-native-community/cli@latest init RNLatestTest \
+            --version latest \
+            --directory "$APP_DIR" \
+            --pm npm \
+            --install-pods false \
+            --skip-git-init true
+          cd "$APP_DIR"
+          npm install --save "$RUNNER_TEMP"/*purchasely*.tgz
+          cat > App.tsx <<'EOF'
+          import React, { useEffect } from 'react';
+          import { Text } from 'react-native';
+          import Purchasely from 'react-native-purchasely';
+
+          export default function App(): React.JSX.Element {
+            useEffect(() => {
+              Purchasely.builder('API_KEY').stores(['google']).start().catch(console.warn);
+            }, []);
+            return <Text>Purchasely</Text>;
+          }
+          EOF
+          npx tsc --noEmit
+          version=$(node -p "require('react-native/package.json').version")
+          echo "Built with React Native $version" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Build for iOS
+        if: matrix.platform == 'iOS'
+        run: |
+          set -euo pipefail
+          cd "$APP_DIR/ios"
+          pod install
+          xcodebuild build \
+            -workspace RNLatestTest.xcworkspace \
+            -scheme RNLatestTest \
+            -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedDataRNLatest" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Set up the JDK
+        if: matrix.platform == 'Android'
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+
+      - name: Build for Android
+        if: matrix.platform == 'Android'
+        run: |
+          set -euo pipefail
+          cd "$APP_DIR/android"
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
