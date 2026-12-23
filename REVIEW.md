@@ -186,7 +186,7 @@ maintenance release. Use `publish.yml`.
 - **Jobs of `ci.yml`:** `lint` (lint, typecheck, build, public API report, example typecheck
   and lint), `test` (Jest), `build-android` (example build and the Android JUnit suite),
   `build-ios`, `iOS Build (use_frameworks!)`, `iOS Unit Tests (bridge)`,
-  `build-rn-0-86-android`, `build-rn-0-86-ios`. `main` has no required check, so GitHub does
+  `build-rn-0-86-android`, `build-rn-0-86-ios`, `Latest React Native`. `main` has no required check, so GitHub does
   not block the merge. The person who merges reads the checks of the head commit.
 - **E2E:** `e2e-android.yml` and `e2e-ios.yml` run on an Android emulator and an iOS simulator against the real backend.
   They run only when the PR changes a path of their `paths:` list. On such a PR, `run-ci` also

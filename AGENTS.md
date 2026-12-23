@@ -102,9 +102,10 @@ Do not test:
 | `ci.yml` | PR to `main` or `release/**`, push to `main`, `merge_group`, `workflow_call`, `workflow_dispatch` | Lint, test, native builds, native tests |
 | `e2e-android.yml`, `e2e-ios.yml` | PR touching bridge paths, `workflow_dispatch` | Device E2E against the real backend |
 | `swiftpm-rn-0-88.yml` | PR touching `packages/purchasely/**` (open and `run-ci` label only), `workflow_dispatch` | RN 0.88.1 SwiftPM consumer: Debug and Release builds, Release launch check. `publish.yml` does not call it |
+| `rn-latest.yml` | Called by `ci.yml`, every Monday, `workflow_dispatch` | Clean app on the latest stable React Native with the packed tarballs: iOS and Android Release builds |
 | `publish.yml` | release published, `workflow_dispatch` | Run CI, check versions, publish 5 packages |
 
-`ci.yml` jobs: `lint`, `test`, `build-android` (also runs the JUnit suite), `build-ios`, `iOS Build (use_frameworks!)`, `iOS Unit Tests (bridge)`, `build-rn-0-86-android`, `build-rn-0-86-ios`.
+`ci.yml` jobs: `lint`, `test`, `build-android` (also runs the JUnit suite), `build-ios`, `iOS Build (use_frameworks!)`, `iOS Unit Tests (bridge)`, `build-rn-0-86-android`, `build-rn-0-86-ios`, `rn-latest` (calls `rn-latest.yml`).
 
 - No workflow rebuilds on a push to an open PR (no `synchronize`). They run when the PR opens, reopens or leaves draft, and on demand with the `run-ci` label: `gh pr edit <n> --add-label run-ci`. The run removes the label. Each job filters `labeled` events to `run-ci`.
 - `push` to `main` runs `ci.yml` in full to seed the shared cache scope. PR caches are not readable from other branches.
