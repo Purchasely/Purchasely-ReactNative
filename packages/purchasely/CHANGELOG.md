@@ -54,6 +54,8 @@ https://docs.purchasely.com/changelog.
 
 - Android: `getBuiltInAttribute()` returns an attribute that is an object, for
   example `ply_holdout`. Before, the bridge could not convert it.
+- Android: `getBuiltInAttributes()` no longer rejects when an attribute contains
+  JSON values, for example the subscriptions of the user.
 
 ## [6.3.0] — 2026-11-20
 

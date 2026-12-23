@@ -20,6 +20,10 @@ import io.purchasely.storage.userData.PLYUserAttributeType
 import io.purchasely.views.presentation.PLYThemeMode
 import io.purchasely.ext.PLYDataProcessingLegalBasis
 import io.purchasely.ext.PLYDataProcessingPurpose
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.coroutines.*
 import java.text.SimpleDateFormat
 import java.util.*
@@ -701,6 +705,9 @@ fun decrementUserAttribute(key: String, value: Double, legalBasis: String?) {
           ""
         }
       }
+      // Leaves of the attributes that the SDK gives as JSON, which React Native cannot convert.
+      is JsonNull -> null
+      is JsonPrimitive -> if (value.isString) value.content else value.booleanOrNull ?: value.doubleOrNull
       is Int -> value.toDouble()
       //awful but to keep same precision so 1.2f = 1.2 double and not 1.20000056
       is Float -> value.toString().toDouble()

@@ -767,6 +767,26 @@ class PurchaselyModuleTest {
         verify(promise, never()).resolve(holdout)
     }
 
+    @Test
+    fun `getBuiltInAttributes unwraps the values that the SDK gives as JSON`() {
+        val promise = mock(Promise::class.java)
+        val json = kotlinx.serialization.json.Json.parseToJsonElement(
+            """{"id":"plan","trial":false,"count":2,"offer":null}"""
+        )
+
+        mockStatic(Purchasely::class.java).use { purchaselyStatic ->
+            mockStatic(Arguments::class.java).use { argumentsStatic ->
+                purchaselyStatic.`when`<Any> { Purchasely.getBuiltInAttributes() }.thenReturn(mapOf("ply_json" to json))
+
+                purchaselyModule.getBuiltInAttributes(promise)
+
+                argumentsStatic.verify {
+                    Arguments.makeNativeMap(mapOf("id" to "plan", "trial" to false, "count" to 2.0, "offer" to null))
+                }
+            }
+        }
+    }
+
     // endregion
 
     // region closePresentation defensive onCloseRequested clear (Fix B)
