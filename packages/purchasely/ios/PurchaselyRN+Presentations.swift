@@ -803,8 +803,7 @@ extension PurchaselyRN {
         sendEvent(withName: "USER_ATTRIBUTE_REMOVED_LISTENER", body: ["key": key, "source": source.rawValue])
     }
 
-    // PLYFormDelegate. The SDK keeps a strong reference; the next start()
-    // replaces it.
+    // PLYFormDelegate. The SDK keeps a strong reference until stopFormListener().
     public func onFormSubmitted(formId: String, values: [String: Any], presentation: (any PLYPresentation)?) {
         guard shouldEmit else { return }
         var body: [String: Any] = ["formId": formId, "values": values]

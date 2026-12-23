@@ -280,7 +280,7 @@ type FormListenerCallback = (form: PLYFormSubmission) => void;
 const addFormListener = (
   callback: FormListenerCallback
 ): EmitterSubscription => {
-  return PurchaselyEventEmitter.addListener(
+  const subscription = PurchaselyEventEmitter.addListener(
     'FORM_LISTENER',
     (form: PLYFormSubmission) => {
       callback({
@@ -290,11 +290,21 @@ const addFormListener = (
       });
     }
   );
+  const removeEmitterListener = subscription.remove.bind(subscription);
+  subscription.remove = () => {
+    removeEmitterListener();
+    if (PurchaselyEventEmitter.listenerCount('FORM_LISTENER') === 0) {
+      NativeModules.Purchasely.stopFormListener();
+    }
+  };
+  NativeModules.Purchasely.startFormListener();
+  return subscription;
 };
 
 /** Remove all the listeners added with {@link addFormListener}. */
 const removeFormListener = () => {
-  return PurchaselyEventEmitter.removeAllListeners('FORM_LISTENER');
+  PurchaselyEventEmitter.removeAllListeners('FORM_LISTENER');
+  NativeModules.Purchasely.stopFormListener();
 };
 
 const purchaseWithPlanVendorId = ({

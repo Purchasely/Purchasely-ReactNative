@@ -55,6 +55,7 @@ final class BridgeExportContractTests: XCTestCase {
         "clientPresentationClosed", "registerActionInterceptor",
         "unregisterActionInterceptor", "completeActionInterceptor",
         "startUserSubscriptionStatusListener", "stopUserSubscriptionStatusListener",
+        "startFormListener", "stopFormListener",
         "emit", "signPromotionalOfferWithToken", "exposedPresentation",
         "setCustomScreenProvider", "removeCustomScreenProvider",
         "executeConnection", "customScreenBack", "customScreenClose",
@@ -222,6 +223,8 @@ final class BridgeExportContractTests: XCTestCase {
         "signPromotionalOfferWithToken": "signPromotionalOfferWithToken:storeOfferId:purchaseContextToken:resolve:reject:",
         "startUserSubscriptionStatusListener": "startUserSubscriptionStatusListener",
         "stopUserSubscriptionStatusListener": "stopUserSubscriptionStatusListener",
+        "startFormListener": "startFormListener",
+        "stopFormListener": "stopFormListener",
         // CHANGED AT TASK 14 (was "silentRestoreWithResolve:reject:" via
         // RCT_REMAP_METHOD; RCT_EXTERN_REMAP_METHOD is not public in RN 0.86,
         // so the shim gives it a selector whose first segment is the JS name

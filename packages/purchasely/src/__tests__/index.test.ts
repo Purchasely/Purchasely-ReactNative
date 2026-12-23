@@ -29,6 +29,8 @@ jest.mock('react-native', () => ({
             setAttribute: jest.fn(),
             setLanguage: jest.fn(),
             synchronize: jest.fn(),
+            startFormListener: jest.fn(),
+            stopFormListener: jest.fn(),
             closePresentation: jest.fn(),
             purchaseWithPlanVendorId: jest.fn().mockResolvedValue({
                 vendorId: 'plan-id',
@@ -975,10 +977,24 @@ describe('Purchasely SDK', () => {
             })
         })
 
+        it('should stop the native form listener with the last JS listener', () => {
+            const first = Purchasely.addFormListener(jest.fn())
+            const second = Purchasely.addFormListener(jest.fn())
+            expect(mockedPurchasely.startFormListener).toHaveBeenCalled()
+
+            mockEventEmitter.listenerCount.mockReturnValueOnce(1)
+            first.remove()
+            expect(mockedPurchasely.stopFormListener).not.toHaveBeenCalled()
+
+            second.remove()
+            expect(mockedPurchasely.stopFormListener).toHaveBeenCalledTimes(1)
+        })
+
         it('should remove the form listener', () => {
             Purchasely.removeFormListener()
 
             expect(mockEventEmitter.removeAllListeners).toHaveBeenCalledWith('FORM_LISTENER')
+            expect(mockedPurchasely.stopFormListener).toHaveBeenCalled()
         })
 
         it('should add the web redemption listener on the WEB_REDEMPTION_LISTENER event', () => {

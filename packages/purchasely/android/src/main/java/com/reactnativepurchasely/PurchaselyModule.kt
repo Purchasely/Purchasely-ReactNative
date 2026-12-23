@@ -96,6 +96,18 @@ class PurchaselyModule internal constructor(context: ReactApplicationContext) : 
     }
   }
 
+  /** The first JS listener starts it: the SDK reports a set listener as used. Idempotent. */
+  @ReactMethod
+  fun startFormListener() {
+    Purchasely.formListener = formListener
+  }
+
+  /** The last JS listener stops it. */
+  @ReactMethod
+  fun stopFormListener() {
+    if (Purchasely.formListener === formListener) Purchasely.formListener = null
+  }
+
   /**
    * Bridges [PLYWebRedemptionListener] to the `WEB_REDEMPTION_LISTENER` event.
    *
@@ -344,7 +356,6 @@ class PurchaselyModule internal constructor(context: ReactApplicationContext) : 
 
     Purchasely.userAttributeListener = userAttributeListener
 
-    Purchasely.formListener = formListener
   }
 
   @ReactMethod

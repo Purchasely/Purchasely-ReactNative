@@ -229,6 +229,17 @@ public class PurchaselyRN: RCTEventEmitter,
         }
     }
 
+    // The SDK reports a set delegate as used, so only a JS listener sets it.
+    @objc(startFormListener)
+    func startFormListener() {
+        DispatchQueue.main.async { Purchasely.setFormDelegate(self) }
+    }
+
+    @objc(stopFormListener)
+    func stopFormListener() {
+        DispatchQueue.main.async { Purchasely.setFormDelegate(nil) }
+    }
+
     public func userSubscriptionStatusUpdated(_ status: PLYUserSubscriptionStatus) {
         guard shouldEmit else { return }
         sendEvent(withName: "USER_SUBSCRIPTION_STATUS_LISTENER", body: Self.userSubscriptionStatusBody(

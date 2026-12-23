@@ -155,6 +155,8 @@ export const createMockPurchaselyModule = () => ({
     revokeDataProcessingConsent: jest.fn(),
     setDebugMode: jest.fn(),
     closeAllScreens: jest.fn(),
+    startFormListener: jest.fn(),
+    stopFormListener: jest.fn(),
     addListener: jest.fn(),
     removeListeners: jest.fn(),
 })
