@@ -592,6 +592,36 @@ final class PurchaselyRNTests: XCTestCase {
                       "supportedEvents should expose the native close-requested event")
     }
 
+    /// The SDK holds the form delegate strongly, so a module that it still holds stays alive.
+    func testInvalidateReleasesTheFormDelegateOfThisModuleOnly() {
+        weak var old: PurchaselyRN?
+        weak var new: PurchaselyRN?
+        autoreleasepool {
+            let oldModule = PurchaselyRN()
+            let newModule = PurchaselyRN()
+            old = oldModule
+            new = newModule
+            oldModule.startFormListener()
+            newModule.startFormListener()
+            oldModule.invalidate()
+            drainMainQueue()
+        }
+        XCTAssertNil(old)
+        XCTAssertNotNil(new, "the old module must not clear the listener of the new one")
+
+        autoreleasepool {
+            new?.invalidate()
+            drainMainQueue()
+        }
+        XCTAssertNil(new)
+    }
+
+    private func drainMainQueue() {
+        let drained = expectation(description: "main queue drained")
+        DispatchQueue.main.async { drained.fulfill() }
+        wait(for: [drained], timeout: 2)
+    }
+
     func testFormSubmissionSendsTheValuesUnchanged() {
         let recorder = RecordingBridge()
         recorder.startObserving()

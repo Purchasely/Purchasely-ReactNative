@@ -108,6 +108,12 @@ class PurchaselyModule internal constructor(context: ReactApplicationContext) : 
     if (Purchasely.formListener === formListener) Purchasely.formListener = null
   }
 
+  /** A reload drops the JS listeners without a call to [stopFormListener]. */
+  override fun invalidate() {
+    stopFormListener()
+    super.invalidate()
+  }
+
   /**
    * Bridges [PLYWebRedemptionListener] to the `WEB_REDEMPTION_LISTENER` event.
    *

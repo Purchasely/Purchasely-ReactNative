@@ -751,6 +751,20 @@ class PurchaselyModuleTest {
     }
 
     @Test
+    fun `invalidate removes the form listener of this module only`() {
+        purchaselyModule.startFormListener()
+        purchaselyModule.invalidate()
+        assertNull(Purchasely.formListener)
+
+        val newListener = mock(FormListener::class.java)
+        purchaselyModule.startFormListener()
+        Purchasely.formListener = newListener
+        purchaselyModule.invalidate()
+        assertSame(newListener, Purchasely.formListener)
+        Purchasely.formListener = null
+    }
+
+    @Test
     fun `getBuiltInAttribute resolves a map attribute as a native map, not a raw java map`() {
         val promise = mock(Promise::class.java)
         val holdout = mapOf("in_holdout" to true, "version" to 2)

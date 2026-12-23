@@ -229,15 +229,31 @@ public class PurchaselyRN: RCTEventEmitter,
         }
     }
 
+    /// The module that the SDK holds as form delegate. The SDK has no getter for it.
+    static weak var formDelegateOwner: PurchaselyRN?
+
     // The SDK reports a set delegate as used, so only a JS listener sets it.
     @objc(startFormListener)
     func startFormListener() {
-        DispatchQueue.main.async { Purchasely.setFormDelegate(self) }
+        DispatchQueue.main.async {
+            Purchasely.setFormDelegate(self)
+            Self.formDelegateOwner = self
+        }
     }
 
     @objc(stopFormListener)
     func stopFormListener() {
-        DispatchQueue.main.async { Purchasely.setFormDelegate(nil) }
+        DispatchQueue.main.async {
+            guard Self.formDelegateOwner === self else { return }
+            Purchasely.setFormDelegate(nil)
+            Self.formDelegateOwner = nil
+        }
+    }
+
+    // A reload drops the JS listeners without a call to stopFormListener.
+    public override func invalidate() {
+        stopFormListener()
+        super.invalidate()
     }
 
     public func userSubscriptionStatusUpdated(_ status: PLYUserSubscriptionStatus) {
