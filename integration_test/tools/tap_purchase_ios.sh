@@ -77,13 +77,17 @@ def is_tappable(e):
     t = (e.get('type') or e.get('AXType') or '').lower()
     return 'button' in t or 'link' in t or e.get('AXTraits', 0)
 
+# The tree also lists what the user must scroll to: a tap there does nothing.
+screen_h = max((fr[3] for fr in (frame(e) for e in elems
+                if (e.get('type') or '').lower() == 'application') if fr), default=None)
+
 candidates = []
 for e in elems:
     fr = frame(e)
     if not fr:
         continue
     x, y, w, h = fr
-    if w <= 0 or h <= 0:
+    if w <= 0 or h <= 0 or (screen_h and y + h / 2 > screen_h):
         continue
     txt = text(e)
     score = 0
