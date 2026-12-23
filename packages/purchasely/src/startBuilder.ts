@@ -65,7 +65,7 @@ export class PurchaselyBuilder {
      *
      * @internal
      */
-    static bridgeVersion = '6.4.0';
+    static bridgeVersion = '6.4.1';
 
     private constructor(private readonly state: StartBuilderState) {}
 

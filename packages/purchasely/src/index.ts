@@ -59,7 +59,7 @@ import type {
   PLYPresentationActionKind,
 } from './presentationTypes';
 
-const purchaselyVersion = '6.4.0';
+const purchaselyVersion = '6.4.1';
 
 const PurchaselyEventEmitter = new BridgeEventEmitter(NativeModules.Purchasely);
 
