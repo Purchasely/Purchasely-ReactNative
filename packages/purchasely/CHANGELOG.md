@@ -11,9 +11,10 @@ https://docs.purchasely.com/changelog.
 
 - Forms: `Purchasely.addFormListener(callback)` and `removeFormListener()`. The
   callback gets `{ formId, values, presentation }` when the user submits a form
-  of a screen, or validates a quiz. A value is a `boolean` for a switch, a
-  `string[]` for a question with several answers, and a `string` for any other
-  field. Text fields and forms need no other code.
+  of a screen, or validates a quiz. A text field gives a `string`. A selected
+  option gives its value: a `boolean` when the value is `true` or `false` (a
+  switch or a radio button), else a `string`. A question with several answers
+  gives a `string[]`. Text fields and forms need no other code.
 - `Attributes.PIANO_VISITOR_ID`, for Piano Analytics, on iOS and Android.
 - `component_name` in the properties of the `OPTIONS_VALIDATED` event.
 - Custom Screens (BYOS): `Purchasely.setCustomScreenProvider({ componentName })`

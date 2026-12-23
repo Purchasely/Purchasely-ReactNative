@@ -917,7 +917,7 @@ const subscription = Purchasely.addFormListener(({ formId, values, presentation 
 subscription.remove();
 ```
 
-- A switch gives a `boolean`, a question with several answers gives a `string[]`, any other field gives a `string`.
+- A text field gives a `string`. A selected option gives its value: a `boolean` when the value is `true` or `false` (a switch or a radio button), else a `string`. So a switch with custom values gives a `string`. A question with several answers gives a `string[]`.
 - A field that is empty, hidden by its condition or has no selection has no key.
 - A quiz that the user validates also calls the listener.
 - Several screens can use the same `formId`. Use `presentation?.screenId` to know the screen.

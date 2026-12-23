@@ -352,8 +352,10 @@ export function normalizePlan<T>(raw: T): T {
 }
 
 /**
- * An answer of a form: a `boolean` for a switch, a `string[]` for a question
- * with several answers, a `string` for any other field.
+ * An answer of a form. A text field gives a `string`. A selected option gives
+ * its value: a `boolean` when the value is `true` or `false` (a switch or a
+ * radio button), else a `string`. A question with several answers gives a
+ * `string[]`.
  */
 export type PLYFormValue = string | boolean | string[];
 
