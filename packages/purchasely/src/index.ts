@@ -1,4 +1,5 @@
-import { NativeEventEmitter, NativeModules } from 'react-native';
+import { NativeModules } from 'react-native';
+import { BridgeEventEmitter } from './bridgeEventEmitter';
 import type { EmitterSubscription } from 'react-native';
 
 import { PLYPresentationView } from './components/PLYPresentationView';
@@ -60,7 +61,7 @@ import type {
 
 const purchaselyVersion = '6.4.0';
 
-const PurchaselyEventEmitter = new NativeEventEmitter(NativeModules.Purchasely);
+const PurchaselyEventEmitter = new BridgeEventEmitter(NativeModules.Purchasely);
 
 /**
  * Cross-platform start builder. Mirrors the iOS/Android contract:

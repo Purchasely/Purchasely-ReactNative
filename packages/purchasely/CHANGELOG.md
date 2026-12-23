@@ -57,6 +57,9 @@ https://docs.purchasely.com/changelog.
   example `ply_holdout`. Before, the bridge could not convert it.
 - Android: `getBuiltInAttributes()` no longer rejects when an attribute contains
   JSON values, for example the subscriptions of the user.
+- iOS: `remove()` on a subscription, after the call that removes every listener of
+  that event (for example `removeEventListener()`), no longer stops the events of
+  the other listeners.
 
 ## [6.3.0] — 2026-11-20
 
