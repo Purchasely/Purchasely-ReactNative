@@ -17,9 +17,11 @@ end
 target 'example' do
   config = use_native_modules!
 
+  # The E2E job installs the npm tarball, which has no tests.
+  has_tests = File.directory?(File.join(__dir__, '../node_modules/react-native-purchasely/ios/PurchaselyTests'))
   pod 'react-native-purchasely',
       :path => '../node_modules/react-native-purchasely',
-      :testspecs => ['Tests']
+      :testspecs => has_tests ? ['Tests'] : []
 
   use_react_native!(
     :path => config[:reactNativePath],
