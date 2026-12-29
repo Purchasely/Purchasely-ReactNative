@@ -265,6 +265,8 @@ class PurchaselyView: UIView {
   /// Without an ancestor controller this view declares no containment, so the SDK does not treat the paywall as app-owned inline and keeps its standard close path.
   func closeRequested(for controller: UIViewController?) {
     guard let controller, _controller === controller else { return }
+    // A real close, unlike a teardown: declare the removal before the disappear, so the SDK sends PRESENTATION_CLOSED.
+    controller.willMove(toParent: nil)
     detachController()
   }
 
