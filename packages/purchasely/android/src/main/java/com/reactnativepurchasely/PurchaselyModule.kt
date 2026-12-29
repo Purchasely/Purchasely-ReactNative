@@ -12,6 +12,7 @@ import io.purchasely.ext.EventListener
 import io.purchasely.ext.presentation.PLYPresentation
 import io.purchasely.ext.presentation.PLYPresentationType
 import io.purchasely.models.PLYPlan
+import io.purchasely.models.PLYProduct
 import io.purchasely.models.PLYPresentationPlan
 import io.purchasely.models.PLYSubscriptionData
 import io.purchasely.models.PLYWebRedemptionResult
@@ -483,7 +484,7 @@ class PurchaselyModule internal constructor(context: ReactApplicationContext) : 
     GlobalScope.launch {
       try {
         val product = Purchasely.product(vendorId)
-        promise.resolve(Arguments.makeNativeMap(product?.toMap() ?: emptyMap()))
+        promise.resolve(Arguments.makeNativeMap(product?.let { transformProductToMap(it) } ?: emptyMap()))
       } catch (e: Exception) {
         promise.reject(e)
       }
@@ -509,7 +510,7 @@ class PurchaselyModule internal constructor(context: ReactApplicationContext) : 
         val products = Purchasely.allProducts()
         val result = ArrayList<ReadableMap?>()
         for (product in products) {
-          result.add(Arguments.makeNativeMap(product.toMap()))
+          result.add(Arguments.makeNativeMap(transformProductToMap(product)))
         }
         promise.resolve(Arguments.makeNativeArray(result))
       } catch (e: Exception) {
@@ -1605,6 +1606,10 @@ fun decrementUserAttribute(key: String, value: Double, legalBasis: String?) {
         this["basePlanId"] = plan.basePlanId
       }
     }
+
+    // Native PLYProduct.toMap() gives each plan a text type and no basePlanId.
+    fun transformProductToMap(product: PLYProduct): Map<String, Any?> =
+      product.toMap() + ("plans" to product.plans.map(::transformPlanToMap))
 
     fun PLYPresentationPlan.toMap(): Map<String, Any?> {
       return mapOf(
