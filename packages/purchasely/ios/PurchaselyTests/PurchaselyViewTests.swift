@@ -345,6 +345,25 @@ class PurchaselyViewTests: XCTestCase {
         XCTAssertNil(purchaselyView._controller)
     }
 
+    // The SDK sends PRESENTATION_CLOSED from `viewDidDisappear` only when it sees a removal from the parent.
+    func testCloseRequestDisappearsAsARemovalFromTheParent() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        let root = UIViewController()
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        root.view.addSubview(purchaselyView)
+
+        let embedded = AppearanceCountingViewController()
+        purchaselyView.installPreloadedController(embedded, generation: purchaselyView._setupGeneration)
+        XCTAssertTrue(embedded.parent === root, "Precondition: containment declared")
+
+        purchaselyView.closeRequested(for: embedded)
+
+        XCTAssertEqual(embedded.didDisappearCount, 1)
+        XCTAssertEqual(embedded.didDisappearWhileMovingFromParentCount, 1)
+        XCTAssertNil(embedded.parent)
+    }
+
     func testCloseRequestForAReplacedControllerIsIgnored() {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
         let root = UIViewController()

@@ -112,11 +112,6 @@ class PurchaselyView: UIView {
       _appeared = true
       controller.beginAppearanceTransition(true, animated: false)
       controller.endAppearanceTransition()
-      // The iOS SDK emits PRESENTATION_VIEWED only through its full-screen flow,
-      // so the embedded path surfaces it here (Android's SDK does it natively).
-      PurchaselyRN.emitEmbeddedPresentationViewed(
-        forRequestId: requestId,
-        placementId: placementId ?? (presentation?["placementId"] as? String))
     }
   }
 
@@ -270,6 +265,8 @@ class PurchaselyView: UIView {
   /// Without an ancestor controller this view declares no containment, so the SDK does not treat the paywall as app-owned inline and keeps its standard close path.
   func closeRequested(for controller: UIViewController?) {
     guard let controller, _controller === controller else { return }
+    // A real close, unlike a teardown: declare the removal before the disappear, so the SDK sends PRESENTATION_CLOSED.
+    controller.willMove(toParent: nil)
     detachController()
   }
 

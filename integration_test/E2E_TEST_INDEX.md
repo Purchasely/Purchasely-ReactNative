@@ -390,6 +390,7 @@ Déclenchés par le script hôte → composant `E2ETestRunner.tsx` embarqué dan
 | 5 | `setLogLevel(LogLevels.DEBUG)` | — (no-throw) |
 | 6 | `setDebugMode(false)` | — (no-throw) |
 | 7 | `revokeDataProcessingConsent([...])` | — (no-throw) |
+| 8 | `revokeDataProcessingConsent([])` : rend le consentement, sinon iOS n'envoie plus d'événement aux tests suivants | — (no-throw) |
 
 **Marqueurs :** `[E2E:T20:PASS]` / `[E2E:T20:FAIL]` — **Driver host :** aucun
 
