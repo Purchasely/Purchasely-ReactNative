@@ -742,6 +742,27 @@ class PurchaselyModuleTest {
 
     // endregion
 
+    // region Plan maps of products
+
+    @Test
+    fun `transformProductToMap gives the plans the shape of planWithIdentifier`() {
+        val plan = io.mockk.mockk<io.purchasely.models.PLYPlan>()
+        every { plan.toMap() } returns mapOf("vendorId" to "monthly", "type" to "RENEWING_SUBSCRIPTION")
+        every { plan.type } returns DistributionType.RENEWING_SUBSCRIPTION
+        every { plan.basePlanId } returns "base-monthly"
+        val product = io.purchasely.models.PLYProduct(id = "p", vendorId = "premium", plans = listOf(plan))
+
+        val map = PurchaselyModule.transformProductToMap(product)
+
+        assertEquals("premium", map["vendorId"])
+        assertEquals(
+            listOf(mapOf("vendorId" to "monthly", "type" to DistributionType.RENEWING_SUBSCRIPTION.ordinal, "basePlanId" to "base-monthly")),
+            map["plans"]
+        )
+    }
+
+    // endregion
+
     // region Forms and map attributes
 
     // As above, the native map and array are JNI-backed: the mocked Arguments returns null for
