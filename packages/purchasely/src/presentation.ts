@@ -202,6 +202,9 @@ export class PLYPresentationBuilder {
         return this;
     }
 
+    /**
+     * Color of the loading screen. Android only: it has no effect on iOS.
+     */
     backgroundColor(hex: string | null): this {
         this.config.backgroundColor = hex;
         return this;

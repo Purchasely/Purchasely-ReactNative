@@ -682,7 +682,6 @@ export type PLYPresentationActionKind = 'close' | 'closeAll' | 'login' | 'naviga
 
 // @public
 export class PLYPresentationBuilder {
-    // (undocumented)
     backgroundColor(hex: string | null): this;
     build(): PLYPresentationRequest;
     // (undocumented)
