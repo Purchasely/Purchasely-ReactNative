@@ -108,12 +108,37 @@ final class BridgeAttributesTests: XCTestCase {
     }
 
     // (a) setUserAttributeWithNumberArray coerces: a non-NSNumber element
-    // becomes 0 (which lands in the int bucket), and every element is kept.
+    // becomes 0, and every element is kept.
     func testSplitNumberArrayCoercesANonNumericElementToZero() {
         let mixed: [Any] = [1, "not a number", 2.5]
         let split = PurchaselyRN.splitNumberArray(mixed)
-        XCTAssertEqual(split.ints, [1, 0])
-        XCTAssertEqual(split.doubles, [2.5])
+        XCTAssertEqual(split.ints, [])
+        XCTAssertEqual(split.doubles, [1, 0, 2.5])
+    }
+
+    // Both setters write the same key, so only one of the two arrays can be filled.
+    func testSplitNumberArraySendsAnArrayWithADecimalOnceAsDoubles() {
+        let cases: [[Double]] = [[1.25, 3], [3, 1.25], [0.5, 1, 2.75, 4], [1, 1e300]]
+        for values in cases {
+            let split = PurchaselyRN.splitNumberArray(values)
+            XCTAssertEqual(split.ints, [], "\(values)")
+            XCTAssertEqual(split.doubles, values, "\(values)")
+        }
+    }
+
+    func testSplitNumberArrayKeepsAnArrayOfWholeNumbersAsInts() {
+        let split = PurchaselyRN.splitNumberArray([1, 2.0, 3])
+        XCTAssertEqual(split.ints, [1, 2, 3])
+        XCTAssertEqual(split.doubles, [])
+    }
+
+    // Both empty: the setter calls nothing.
+    func testSplitNumberArrayOfNoElementsIsEmpty() {
+        for value in [[], nil] as [[Any]?] {
+            let split = PurchaselyRN.splitNumberArray(value)
+            XCTAssertEqual(split.ints, [])
+            XCTAssertEqual(split.doubles, [])
+        }
     }
 
     // (b) setUserAttributeWithStringArray rejects the WHOLE array if any

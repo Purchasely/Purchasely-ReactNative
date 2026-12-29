@@ -182,10 +182,11 @@ extension PurchaselyRN {
 
     /// (a) `setUserAttributeWithNumberArray`, PurchaselyRN.m:800-827: the
     /// other coercing case. Every element is coerced through
-    /// `-doubleValue` (a non-NSNumber element becomes 0) and kept, then
-    /// split into an int array and a double array by the same fractional
-    /// test as `setUserAttributeWithNumber`; each SDK setter fires only
-    /// when its array is non-empty, exactly as the Objective-C did.
+    /// `-doubleValue` (a non-NSNumber element becomes 0) and kept. The
+    /// whole array goes to the int array if every element passes the same
+    /// test as `setUserAttributeWithNumber`, else to the double array:
+    /// both SDK setters write the same key, so only one may fire. The
+    /// Objective-C split the elements and lost the int ones.
     ///
     /// This diverges from the Objective-C `-doubleValue` message send: an
     /// NSString element (e.g. "42") would have parsed its leading digits
@@ -193,17 +194,9 @@ extension PurchaselyRN {
     /// to 0. Deliberate, matching `coercedBoolArray` above — do not "fix"
     /// this back to a message send.
     static func splitNumberArray(_ value: [Any]?) -> (ints: [Int], doubles: [Double]) {
-        var intArray: [Int] = []
-        var doubleArray: [Double] = []
-        for element in value ?? [] {
-            let double = (element as? NSNumber)?.doubleValue ?? 0
-            if let asInt = Self.wholeNumberAttributeValue(double) {
-                intArray.append(asInt)
-            } else {
-                doubleArray.append(double)
-            }
-        }
-        return (intArray, doubleArray)
+        let doubles = (value ?? []).map { ($0 as? NSNumber)?.doubleValue ?? 0 }
+        let ints = doubles.compactMap(Self.wholeNumberAttributeValue)
+        return ints.count == doubles.count ? (ints, []) : ([], doubles)
     }
 
     @objc(setUserAttributeWithNumberArray:value:legalBasis:)
