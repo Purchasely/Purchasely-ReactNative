@@ -1578,10 +1578,9 @@ fun decrementUserAttribute(key: String, value: Double, legalBasis: String?) {
           StoreType.STRIPE -> StoreType.STRIPE.ordinal
           else -> null
         }
-        if(data.data.plan == null) {
-          this["plan"] = transformPlanToMap(data.plan)
-        }
-        this["product"] = data.product.toMap()
+        // Both replace the native maps, whose plans have a text type and no basePlanId.
+        this["plan"] = transformPlanToMap(data.plan)
+        this["product"] = data.product.toMap() + ("plans" to data.product.plans.map(::transformPlanToMap))
         remove("subscription_status") //Add in a next version
       }
     }
