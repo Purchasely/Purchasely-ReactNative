@@ -69,58 +69,7 @@ extension PurchaselyRN {
                     info["presentation"] = Self.presentationToMap(presentation)
                 }
 
-                var payloadOut: [String: Any] = [:]
-                if let params {
-                    switch nativeAction {
-                    case .navigate:
-                        payloadOut["url"] = params.url?.absoluteString ?? ""
-                        if let title = params.title {
-                            payloadOut["title"] = title
-                        }
-                    case .purchase:
-                        if let plan = params.plan {
-                            payloadOut["plan"] = plan.bridgeDictionary()
-                        }
-                        if let promoOffer = params.promoOffer {
-                            // `publicId` is intentionally omitted: `PLYPromoOffer.publicId`
-                            // is declared `internal` (not `@objc public`) on iOS, so it
-                            // never reaches this bridge — same omission the Flutter iOS
-                            // plugin makes for the same reason.
-                            payloadOut["offer"] = [
-                                "vendorId": promoOffer.vendorId,
-                                "storeOfferId": promoOffer.storeOfferId,
-                            ]
-                        }
-                    case .close, .closeAll:
-                        // Unlike Android's PLYPresentationAction.Close(closeReason:), the
-                        // iOS SDK surfaces no real close reason here — PLYInterceptorInfo
-                        // and PLYPresentationActionParameters carry no such field, and the
-                        // only call site is reached exclusively from in-paywall UI
-                        // actions. "button" is therefore accurate for every case this SDK
-                        // version can produce.
-                        payloadOut["closeReason"] = "button"
-                    case .openPresentation:
-                        if let presentation = params.presentation {
-                            payloadOut["presentationId"] = presentation
-                        }
-                    case .openPlacement:
-                        if let placement = params.placement {
-                            payloadOut["placementId"] = placement
-                        }
-                    case .webCheckout:
-                        payloadOut["url"] = params.url?.absoluteString ?? ""
-                        if let clientReferenceId = params.clientReferenceId {
-                            payloadOut["clientReferenceId"] = clientReferenceId
-                        }
-                        if let queryParameterKey = params.queryParameterKey {
-                            payloadOut["queryParameterKey"] = queryParameterKey
-                        }
-                        payloadOut["webCheckoutProvider"] =
-                            Self.stringFromWebCheckoutProvider(params.webCheckoutProvider)
-                    default:
-                        break
-                    }
-                }
+                let payloadOut = Self.interceptorPayload(nativeAction, params)
 
                 let event: [String: Any] = [
                     "requestId": "",
@@ -132,6 +81,64 @@ extension PurchaselyRN {
                 strongSelf.emitPresentationEvent("PURCHASELY_ACTION_INTERCEPTED", body: event)
             }
         }
+    }
+
+    // MARK: - PLYPresentationActionParameters -> payload
+
+    static func interceptorPayload(
+        _ nativeAction: PLYPresentationAction,
+        _ params: PLYPresentationActionParameters?
+    ) -> [String: Any] {
+        var payloadOut: [String: Any] = [:]
+        // The native SDK gives no parameters and no close reason here. close(), closeAllScreens()
+        // and a swipe do not call the interceptor, so "button" is the value.
+        if nativeAction == .close || nativeAction == .closeAll {
+            payloadOut["closeReason"] = "button"
+        }
+        if let params {
+            switch nativeAction {
+            case .navigate:
+                payloadOut["url"] = params.url?.absoluteString ?? ""
+                if let title = params.title {
+                    payloadOut["title"] = title
+                }
+            case .purchase:
+                if let plan = params.plan {
+                    payloadOut["plan"] = plan.bridgeDictionary()
+                }
+                if let promoOffer = params.promoOffer {
+                    // `publicId` is intentionally omitted: `PLYPromoOffer.publicId`
+                    // is declared `internal` (not `@objc public`) on iOS, so it
+                    // never reaches this bridge — same omission the Flutter iOS
+                    // plugin makes for the same reason.
+                    payloadOut["offer"] = [
+                        "vendorId": promoOffer.vendorId,
+                        "storeOfferId": promoOffer.storeOfferId,
+                    ]
+                }
+            case .openPresentation:
+                if let presentation = params.presentation {
+                    payloadOut["presentationId"] = presentation
+                }
+            case .openPlacement:
+                if let placement = params.placement {
+                    payloadOut["placementId"] = placement
+                }
+            case .webCheckout:
+                payloadOut["url"] = params.url?.absoluteString ?? ""
+                if let clientReferenceId = params.clientReferenceId {
+                    payloadOut["clientReferenceId"] = clientReferenceId
+                }
+                if let queryParameterKey = params.queryParameterKey {
+                    payloadOut["queryParameterKey"] = queryParameterKey
+                }
+                payloadOut["webCheckoutProvider"] =
+                    Self.stringFromWebCheckoutProvider(params.webCheckoutProvider)
+            default:
+                break
+            }
+        }
+        return payloadOut
     }
 
     // MARK: - unregisterActionInterceptor (PurchaselyRN.m:2043-2059)
