@@ -976,6 +976,8 @@ function E2ETestRunnerSuite({ phase }: { phase: string }) {
             Purchasely.setLogLevel(LogLevels.DEBUG)
             Purchasely.setDebugMode(false)
             Purchasely.revokeDataProcessingConsent([PLYDataProcessingPurpose.ANALYTICS])
+            // Give the consent back: without it, iOS sends no SDK event to the next tests.
+            Purchasely.revokeDataProcessingConsent([])
 
             // Leave global flags enabled for any manual interactions after the suite.
             Purchasely.allowDeeplink(true)
