@@ -109,6 +109,30 @@ final class BridgePresentationsTests: XCTestCase {
         }
     }
 
+    // MARK: - Inline view events
+
+    // The native SDK sends PRESENTATION_VIEWED for an embedded controller: a bridge copy counts each display twice.
+    func testEmbeddedAppearanceSendsNoBridgeViewedEvent() {
+        let recorder = RecordingBridge()
+        recorder.startObserving()
+        let fake = FakeInlinePresentation()
+        PurchaselyRN.withState { PurchaselyRN.presentationsByRequest["req-viewed"] = fake }
+        defer {
+            PurchaselyRN.withState { _ = PurchaselyRN.presentationsByRequest.removeValue(forKey: "req-viewed") }
+            recorder.stopObserving()
+        }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        window.rootViewController = UIViewController()
+        window.makeKeyAndVisible()
+        let view = PurchaselyView()
+        window.rootViewController?.view.addSubview(view)
+
+        view.requestId = "req-viewed"
+
+        XCTAssertTrue(view._controller === fake.embedded, "Precondition: the inline paywall is mounted")
+        XCTAssertEqual(recorder.recordedEvents.map { "\($0.name) \($0.body ?? [:])" }, [])
+    }
+
     // MARK: - stringFromWebCheckoutProvider
 
     func testStringFromWebCheckoutProviderMapsKnownAndFallsBackToUnknown() {

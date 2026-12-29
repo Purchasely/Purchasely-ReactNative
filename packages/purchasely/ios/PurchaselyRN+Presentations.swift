@@ -448,22 +448,6 @@ extension PurchaselyRN {
         emitter.sendEvent(withName: PresentationEventName.closeRequested, body: ["requestId": requestId])
     }
 
-    static func emitEmbeddedPresentationViewed(forRequestId requestId: String?, placementId: String?) {
-        guard let emitter = sharedEmitter, emitter.shouldEmit else { return }
-
-        var resolvedPlacement = placementId
-        if resolvedPlacement == nil, let requestId {
-            resolvedPlacement = loadedPresentation(forRequestId: requestId)?.placementId
-        }
-
-        var properties: [String: Any] = [:]
-        if let resolvedPlacement {
-            properties["placement_id"] = resolvedPlacement
-        }
-        emitter.sendEvent(withName: "PURCHASELY_EVENTS",
-                           body: ["name": "PRESENTATION_VIEWED", "properties": properties])
-    }
-
     // MARK: - loadedClientPresentationForMap (PurchaselyRN.m:1855-1875)
 
     private static func loadedClientPresentation(for map: [String: Any]?) -> (any PLYPresentation)? {

@@ -112,11 +112,6 @@ class PurchaselyView: UIView {
       _appeared = true
       controller.beginAppearanceTransition(true, animated: false)
       controller.endAppearanceTransition()
-      // The iOS SDK emits PRESENTATION_VIEWED only through its full-screen flow,
-      // so the embedded path surfaces it here (Android's SDK does it natively).
-      PurchaselyRN.emitEmbeddedPresentationViewed(
-        forRequestId: requestId,
-        placementId: placementId ?? (presentation?["placementId"] as? String))
     }
   }
 
