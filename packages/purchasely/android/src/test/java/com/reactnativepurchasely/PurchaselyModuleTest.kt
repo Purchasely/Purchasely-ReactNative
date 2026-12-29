@@ -234,6 +234,30 @@ class PurchaselyModuleTest {
     // region user subscription status
 
     @Test
+    fun `subscriptionToMap gives the plan and the product plans the shape of planWithIdentifier`() {
+        val plan = io.mockk.mockk<io.purchasely.models.PLYPlan>()
+        every { plan.toMap() } returns mapOf("vendorId" to "monthly", "type" to "RENEWING_SUBSCRIPTION")
+        every { plan.type } returns DistributionType.RENEWING_SUBSCRIPTION
+        every { plan.basePlanId } returns "base-monthly"
+        // The native SDK always sets the plan on the subscription payload too.
+        val data = io.purchasely.models.PLYSubscriptionData(
+            data = io.purchasely.models.PLYSubscription(plan = plan),
+            plan = plan,
+            product = io.purchasely.models.PLYProduct(id = "p", vendorId = "premium", plans = listOf(plan))
+        )
+
+        val map = PurchaselyModule.subscriptionToMap(data)
+
+        val expected = mapOf(
+            "vendorId" to "monthly",
+            "type" to DistributionType.RENEWING_SUBSCRIPTION.ordinal,
+            "basePlanId" to "base-monthly"
+        )
+        assertEquals(expected, map["plan"])
+        assertEquals(listOf(expected), (map["product"] as Map<*, *>)["plans"])
+    }
+
+    @Test
     fun `userSubscriptionStatusToMap maps the reason by name and keeps the subscription`() {
         val map = userSubscriptionStatusToMap(
             PLYUserSubscriptionStatus(true, PLYUserSubscriptionStatusReason.WEB_REDEEMED, null)
