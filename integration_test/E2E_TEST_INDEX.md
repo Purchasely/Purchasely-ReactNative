@@ -261,7 +261,7 @@ Déclenchés par le script hôte → composant `E2ETestRunner.tsx` embarqué dan
 
 **Inspiré de :** `dart_ios_bridge_test.dart` T14 (Flutter v6)
 
-**Ce que ça teste :** round-trip `setUserAttributeWithDouble / Date / StringArray / IntArray / BooleanArray` → `userAttribute(key)`.
+**Ce que ça teste :** round-trip `setUserAttributeWithDouble / Date / StringArray / IntArray / BooleanArray / NumberArray` → `userAttribute(key)`.
 
 | Step | Action | Assert |
 |------|--------|--------|
@@ -270,11 +270,12 @@ Déclenchés par le script hôte → composant `E2ETestRunner.tsx` embarqué dan
 | 3 | `setUserAttributeWithStringArray('e2e_str_arr', ['alpha','beta','gamma'])` | — |
 | 4 | `setUserAttributeWithIntArray('e2e_int_arr', [10,20,30])` | — |
 | 5 | `setUserAttributeWithBooleanArray('e2e_bool_arr', [true,false,true])` | — |
-| 6 | `await sleep(400)` | — |
+| 6 | `setUserAttributeWithNumberArray('e2e_num_arr', [1.25,3])` puis `await sleep(400)` | — |
 | 7 | `userAttribute('e2e_dbl')` | `~3.14` |
 | 8 | `userAttribute('e2e_date')` | `2024-06-15` |
 | 9 | `userAttribute('e2e_str_arr / e2e_int_arr / e2e_bool_arr')` | `length === 3` |
-| 10 | `clearUserAttribute` × 5 | — |
+| 10 | `userAttribute('e2e_num_arr')` | `[1.25,3]` |
+| 11 | `clearUserAttribute` × 6 | — |
 
 **Marqueurs :** `[E2E:T14:PASS]` / `[E2E:T14:FAIL]` — **Driver host :** aucun
 
