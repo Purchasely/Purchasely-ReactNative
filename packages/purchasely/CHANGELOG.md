@@ -2,6 +2,16 @@
 
 All notable changes to `react-native-purchasely` are documented in this file.
 
+## [6.4.1]
+
+Native SDKs: iOS 6.4.0 and Android 6.4.0 (no change).
+
+### Fixed
+
+- iOS: an app with React Native 0.89 compiles again. In 6.4.0, the build failed
+  because the `constantsToExport()` override of the bridge returned an optional.
+  The constants do not change.
+
 ## [6.4.0]
 
 Native SDKs: iOS 6.4.0 and Android 6.4.0. Full changelog available at
