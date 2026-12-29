@@ -855,6 +855,12 @@ function E2ETestRunnerSuite({ phase }: { phase: string }) {
             if (!fetchedPlan || fetchedPlan.vendorId !== plan.vendorId) {
                 throw new Error(`planWithIdentifier mismatch: ${fetchedPlan?.vendorId} !== ${plan.vendorId}`)
             }
+            // The plans nested in allProducts() and productWithIdentifier() have the same shape.
+            for (const nested of [plan, fetchedProduct.plans?.find((p) => p.vendorId === plan.vendorId)]) {
+                if (typeof nested?.type !== 'number' || nested.type !== fetchedPlan.type || nested.basePlanId !== fetchedPlan.basePlanId) {
+                    throw new Error(`product plan type/basePlanId ${nested?.type}/${nested?.basePlanId} !== ${fetchedPlan.type}/${fetchedPlan.basePlanId}`)
+                }
+            }
 
             const isEligible = await Purchasely.isEligibleForIntroOffer(plan.vendorId)
             if (typeof isEligible !== 'boolean') throw new Error(`intro eligibility expected boolean, got ${JSON.stringify(isEligible)}`)
