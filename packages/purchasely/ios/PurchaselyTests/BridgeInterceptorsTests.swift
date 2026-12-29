@@ -101,6 +101,21 @@ final class BridgeInterceptorsTests: XCTestCase {
         XCTAssertTrue(PurchaselyRN.withState { PurchaselyRN.interceptorKinds.contains("purchase") })
     }
 
+    // MARK: - interceptorPayload
+
+    func testCloseInterceptorPayloadSaysButtonWithoutNativeParameters() {
+        // The native SDK gives no parameters for close and closeAll.
+        for action: PLYPresentationAction in [.close, .closeAll] {
+            let payload = PurchaselyRN.interceptorPayload(action, nil)
+            XCTAssertEqual(payload as NSDictionary, ["closeReason": "button"] as NSDictionary,
+                           "payload sent to JS: \(payload)")
+        }
+    }
+
+    func testInterceptorPayloadWithoutNativeParametersStaysEmptyForOtherActions() {
+        XCTAssertTrue(PurchaselyRN.interceptorPayload(.login, nil).isEmpty)
+    }
+
     // MARK: - unregisterActionInterceptor
 
     func testUnregisterActionInterceptorRemovesAKnownKind() {
