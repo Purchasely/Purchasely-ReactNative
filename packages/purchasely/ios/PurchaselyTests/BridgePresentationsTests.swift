@@ -83,6 +83,32 @@ final class BridgePresentationsTests: XCTestCase {
         XCTAssertNil(PurchaselyRN.presentationAction(from: nil))
     }
 
+    // MARK: - applyPresentationDisplayOptions
+
+    func testApplyPresentationDisplayOptionsSetsProgressColorOnly() {
+        let builder = PLYPresentationBuilder.forPlacementId("placement")
+
+        PurchaselyRN.applyPresentationDisplayOptions(builder, payload: [
+            "backgroundColor": "#FF00FF",
+            "progressColor": "#80FF00FF",
+        ])
+
+        let request = builder.build()
+        // #AARRGGBB, as `Color.parseColor` reads it on Android.
+        XCTAssertEqual(request.progressColor, UIColor.ply_fromHex("#FF00FF80"))
+        XCTAssertNil(request.backgroundColor)
+    }
+
+    func testApplyPresentationDisplayOptionsIgnoresInvalidProgressColor() {
+        for value in ["red", "#GGGGGG", "#12345G"] {
+            let builder = PLYPresentationBuilder.forPlacementId("placement")
+
+            PurchaselyRN.applyPresentationDisplayOptions(builder, payload: ["progressColor": value])
+
+            XCTAssertNil(builder.build().progressColor, value)
+        }
+    }
+
     // MARK: - stringFromWebCheckoutProvider
 
     func testStringFromWebCheckoutProviderMapsKnownAndFallsBackToUnknown() {

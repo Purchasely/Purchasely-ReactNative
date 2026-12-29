@@ -229,6 +229,23 @@ extension PurchaselyRN {
         if let displayBackButton = payload?["displayBackButton"] as? NSNumber {
             builder.displayBackButton(displayBackButton.boolValue)
         }
+        // `backgroundColor` stays unread: on iOS the SDK would keep it over the
+        // Console colour on the loaded paywall, and the Console has the last word.
+        if let color = color(fromHex: payload?["progressColor"]) {
+            builder.progressColor(color)
+        }
+    }
+
+    // Android reads 8 digits as AARRGGBB, `ply_fromHex` as RRGGBBAA: one JS
+    // string must give one colour on both platforms.
+    private static func color(fromHex value: Any?) -> UIColor? {
+        guard let hex = value as? String else { return nil }
+        var digits = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
+        if digits.count == 8 { digits = String(digits.dropFirst(2) + digits.prefix(2)) }
+        // The shared parser is lenient on purpose: it gives black for `#GGGGGG`.
+        let color = digits.allSatisfy { $0.isASCII && $0.isHexDigit } ? UIColor.ply_fromHex(digits) : nil
+        if color == nil { PLYRNLogWarn("[Purchasely] invalid progressColor: \(hex)") }
+        return color
     }
 
     // MARK: - plyParseDimensionMap / plyTransitionFromMap (PurchaselyRN.m:283-353)

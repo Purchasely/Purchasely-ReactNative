@@ -213,7 +213,7 @@ await Purchasely.presentation.screen('SCREEN_ID').build().display()
 | Modifier | Effect |
 |----------|--------|
 | `.contentId(id)` | Preselects a product/plan content id (was the `contentId` parameter on the v5 present\* calls). |
-| `.backgroundColor(hex)` | Overrides the paywall background colour, e.g. `'#101828'`. |
+| `.backgroundColor(hex)` | Colour of the loading screen, e.g. `'#101828'`. Android only: no effect on iOS. |
 | `.progressColor(hex)` | Overrides the loading-indicator colour. |
 | `.displayCloseButton(bool)` | Toggles the close button. |
 | `.displayBackButton(bool)` | Toggles the back button. |
