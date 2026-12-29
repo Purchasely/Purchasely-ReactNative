@@ -100,11 +100,13 @@ final class BridgePresentationsTests: XCTestCase {
     }
 
     func testApplyPresentationDisplayOptionsIgnoresInvalidProgressColor() {
-        let builder = PLYPresentationBuilder.forPlacementId("placement")
+        for value in ["red", "#GGGGGG", "#12345G"] {
+            let builder = PLYPresentationBuilder.forPlacementId("placement")
 
-        PurchaselyRN.applyPresentationDisplayOptions(builder, payload: ["progressColor": "red"])
+            PurchaselyRN.applyPresentationDisplayOptions(builder, payload: ["progressColor": value])
 
-        XCTAssertNil(builder.build().progressColor)
+            XCTAssertNil(builder.build().progressColor, value)
+        }
     }
 
     // MARK: - stringFromWebCheckoutProvider

@@ -242,7 +242,8 @@ extension PurchaselyRN {
         guard let hex = value as? String else { return nil }
         var digits = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
         if digits.count == 8 { digits = String(digits.dropFirst(2) + digits.prefix(2)) }
-        let color = UIColor.ply_fromHex(digits)
+        // The shared parser is lenient on purpose: it gives black for `#GGGGGG`.
+        let color = digits.allSatisfy { $0.isASCII && $0.isHexDigit } ? UIColor.ply_fromHex(digits) : nil
         if color == nil { PLYRNLogWarn("[Purchasely] invalid progressColor: \(hex)") }
         return color
     }
