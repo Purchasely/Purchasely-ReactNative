@@ -727,18 +727,19 @@ function E2ETestRunnerSuite({ phase }: { phase: string }) {
         // ── T14 — extended user attribute types ───────────────────────────────
         running('T14')
         try {
-            Purchasely.setUserAttributeWithDouble('e2e_dbl', 3.14)
+            Purchasely.setUserAttributeWithDouble('e2e_dbl', 1234567.891)
             Purchasely.setUserAttributeWithDate('e2e_date', new Date('2024-06-15T12:00:00.000Z'))
             Purchasely.setUserAttributeWithStringArray('e2e_str_arr', ['alpha', 'beta', 'gamma'])
             Purchasely.setUserAttributeWithIntArray('e2e_int_arr', [10, 20, 30])
             Purchasely.setUserAttributeWithBooleanArray('e2e_bool_arr', [true, false, true])
-            Purchasely.setUserAttributeWithNumberArray('e2e_num_arr', [1.25, 3])
+            Purchasely.setUserAttributeWithNumberArray('e2e_num_arr', [1234567.891, 3])
 
             await sleep(400)
 
             const rawDbl = await Purchasely.userAttribute('e2e_dbl')
-            if (typeof rawDbl !== 'number' || Math.abs(rawDbl - 3.14) > 0.01) {
-                throw new Error(`e2e_dbl expected ~3.14, got ${JSON.stringify(rawDbl)}`)
+            // Exact: a 32-bit number gives 1234567.875.
+            if (rawDbl !== 1234567.891) {
+                throw new Error(`e2e_dbl expected 1234567.891, got ${JSON.stringify(rawDbl)}`)
             }
 
             const dateVal = await Purchasely.userAttribute('e2e_date')
@@ -757,7 +758,7 @@ function E2ETestRunnerSuite({ phase }: { phase: string }) {
             if (!Array.isArray(strArr) || strArr.length !== 3) throw new Error(`e2e_str_arr invalid: ${JSON.stringify(strArr)}`)
             if (!Array.isArray(intArr) || intArr.length !== 3) throw new Error(`e2e_int_arr invalid: ${JSON.stringify(intArr)}`)
             if (!Array.isArray(boolArr) || boolArr.length !== 3) throw new Error(`e2e_bool_arr invalid: ${JSON.stringify(boolArr)}`)
-            if (JSON.stringify(numArr) !== '[1.25,3]') throw new Error(`e2e_num_arr expected [1.25,3], got ${JSON.stringify(numArr)}`)
+            if (JSON.stringify(numArr) !== '[1234567.891,3]') throw new Error(`e2e_num_arr expected [1234567.891,3], got ${JSON.stringify(numArr)}`)
 
             for (const key of ['e2e_dbl', 'e2e_date', 'e2e_str_arr', 'e2e_int_arr', 'e2e_bool_arr', 'e2e_num_arr']) {
                 Purchasely.clearUserAttribute(key)

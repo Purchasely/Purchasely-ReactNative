@@ -590,11 +590,7 @@ fun setUserAttributeWithString(key: String, value: String, legalBasis: String?) 
 
 @ReactMethod
 fun setUserAttributeWithNumber(key: String, value: Double, legalBasis: String?) {
-  // RN passes every JS number as a Double, but Purchasely.setUserAttribute has no
-  // Double overload — only (String, int, …) and (String, float, …). Kotlin does not
-  // implicitly narrow Double, so convert to Float explicitly to select the float
-  // overload (both overloads return Deferred; they are not suspend functions).
-  Purchasely.setUserAttribute(key, value.toFloat(), legalBasisFromString(legalBasis))
+  Purchasely.setUserAttribute(key, value, legalBasisFromString(legalBasis))
 }
 
 @ReactMethod
@@ -604,7 +600,7 @@ fun setUserAttributeWithInt(key: String, value: Double, legalBasis: String?) {
 
 @ReactMethod
 fun setUserAttributeWithDouble(key: String, value: Double, legalBasis: String?) {
-  Purchasely.setUserAttribute(key, value.toFloat(), legalBasisFromString(legalBasis))
+  Purchasely.setUserAttribute(key, value, legalBasisFromString(legalBasis))
 }
 
 @ReactMethod
@@ -643,9 +639,8 @@ fun setUserAttributeWithStringArray(key: String, value: ReadableArray, legalBasi
 
 @ReactMethod
 fun setUserAttributeWithNumberArray(key: String, value: ReadableArray, legalBasis: String?) {
-  // v6's Purchasely.setUserAttribute expects java.lang.Float[] for number arrays.
-  val array: Array<Float> = value.toArrayList()
-    .mapNotNull { it?.toString()?.toFloatOrNull() }
+  val array: Array<Double> = value.toArrayList()
+    .mapNotNull { it?.toString()?.toDoubleOrNull() }
     .toTypedArray()
   Purchasely.setUserAttribute(key, array, legalBasisFromString(legalBasis))
 }
@@ -660,8 +655,8 @@ fun setUserAttributeWithIntArray(key: String, value: ReadableArray, legalBasis: 
 
 @ReactMethod
 fun setUserAttributeWithDoubleArray(key: String, value: ReadableArray, legalBasis: String?) {
-  val array: Array<Float> = value.toArrayList()
-    .mapNotNull { it?.toString()?.toFloatOrNull() }
+  val array: Array<Double> = value.toArrayList()
+    .mapNotNull { it?.toString()?.toDoubleOrNull() }
     .toTypedArray()
   Purchasely.setUserAttribute(key, array, legalBasisFromString(legalBasis))
 }
