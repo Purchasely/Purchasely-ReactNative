@@ -707,6 +707,40 @@ class PurchaselyModuleTest {
 
     // endregion
 
+    // region User attribute write — number precision
+
+    @Test
+    fun `a number attribute reaches the SDK with every digit of the JS number`() {
+        mockStatic(Purchasely::class.java).use { purchasely ->
+            purchaselyModule.setUserAttributeWithNumber("number", 1234567.891, null)
+            purchaselyModule.setUserAttributeWithDouble("double", 1234567.891, "ESSENTIAL")
+
+            purchasely.verify {
+                Purchasely.setUserAttribute("number", 1234567.891, PLYDataProcessingLegalBasis.OPTIONAL)
+            }
+            purchasely.verify {
+                Purchasely.setUserAttribute("double", 1234567.891, PLYDataProcessingLegalBasis.ESSENTIAL)
+            }
+        }
+    }
+
+    @Test
+    fun `a number array attribute reaches the SDK with every digit of the JS numbers`() {
+        val numbers = JavaOnlyArray.of(1234567.891, 2.0)
+        mockStatic(Purchasely::class.java).use { purchasely ->
+            purchaselyModule.setUserAttributeWithNumberArray("numbers", numbers, null)
+            purchaselyModule.setUserAttributeWithDoubleArray("doubles", numbers, null)
+
+            for (key in listOf("numbers", "doubles")) {
+                purchasely.verify {
+                    Purchasely.setUserAttribute(key, arrayOf(1234567.891, 2.0), PLYDataProcessingLegalBasis.OPTIONAL)
+                }
+            }
+        }
+    }
+
+    // endregion
+
     // region User attribute read — array conversion (regression: E2E T14)
 
     /**
