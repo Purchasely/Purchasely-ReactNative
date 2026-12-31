@@ -2,6 +2,50 @@
 
 All notable changes to `react-native-purchasely` are documented in this file.
 
+## [6.4.2]
+
+Native SDKs: iOS 6.4.1 and Android 6.4.1. Full changelog available at
+https://docs.purchasely.com/changelog.
+
+### Changed
+
+- Android: `plan.type` is a `PlanType` number in products, subscriptions and
+  redemption results, as in the `PLYPlan` type. Before, it was a string such as
+  `"RENEWING_SUBSCRIPTION"`. If your app compares it with a string, compare it
+  with `PlanType`. These plans also have `basePlanId`.
+- iOS: the `close` and `closeAll` interceptors get `closeReason: 'button'`.
+  Before, they got `'programmatic'`.
+- iOS: an inline `PLYPresentationView` sends one `PRESENTATION_VIEWED`, not two,
+  and one `PRESENTATION_CLOSED` when the user closes it. Before, it sent no
+  `PRESENTATION_CLOSED`. While the user refuses the `ANALYTICS` purpose, your app
+  gets no event for an inline view, as for the other screens.
+- Android: a flow that the user closes with the system back key gives
+  `closeReason: 'backSystem'`.
+- Android: a tap beside a dismissible drawer closes it, as on iOS.
+- Android: `IN_APP_PURCHASED` arrives only after the payment, not for a pending
+  purchase.
+- Android: `backgroundColor` and `progressColor` show the color that you pass. If
+  your app passed another color to compensate, pass the real one.
+- Android: the Google package uses the Google Play Billing Library 9.2.1.
+
+### Fixed
+
+- iOS: `progressColor` of a presentation is applied to the loading indicator.
+  Before, it was ignored.
+- iOS: `setUserAttributeWithNumberArray` keeps every number of an array that has
+  decimals. Before, `[1.25, 3]` was read back as `[1.25]`.
+- iOS: texts and buttons no longer disappear from a row of percent widths, and
+  column headers no longer disappear from a comparison table.
+- iOS: an infinite carousel opens on its first slide, and links and texts below a
+  carousel stay visible.
+- Android: purchases work again when Google Play comes back. Before, they failed
+  until the app restarted.
+- Android: after a restart, the SDK sends no stored event while the user refuses
+  the `ANALYTICS` purpose. It applies the other refused purposes from the start.
+- Android: buttons in a row of percent widths are no longer cut.
+- Android: a refused font weight, a Lottie error or a failed haptic feedback no
+  longer crashes a screen.
+
 ## [6.4.1]
 
 Native SDKs: iOS 6.4.0 and Android 6.4.0 (no change).

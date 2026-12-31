@@ -13,8 +13,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "Purchasely",
-            url: "https://github.com/Purchasely/Purchasely-iOS/releases/download/6.4.0/Purchasely-ios-xcframework.zip",
-            checksum: "d510451988f415267584c707fa754373e19aa63433e02689e26c6cc036822334"
+            url: "https://github.com/Purchasely/Purchasely-iOS/releases/download/6.4.1/Purchasely-ios-xcframework.zip",
+            checksum: "69e303afd8d0039f9a213a61971bc7a1b432d60c57cbf4470695b419bec48a40"
         ),
     ]
 )

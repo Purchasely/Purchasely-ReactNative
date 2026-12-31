@@ -745,9 +745,8 @@ Purchasely.setUserAttributeWithDoubleArray('scores', [9.5, 10, 7.25]);
 ```
 
 > **iOS/Android precision divergence.** `setUserAttributeWithDouble` (and
-> `…WithDoubleArray`) keep full `double` precision on iOS; the Android native
-> SDK has no `Double` attribute overload, so the value is stored as a `Float`
-> there. See [Documented Platform Divergences](#documented-platform-divergences).
+> `…WithDoubleArray`) keep full `double` precision on iOS; on Android, the
+> bridge gives the value to the native SDK as a `Float`. See [Documented Platform Divergences](#documented-platform-divergences).
 
 ### Retrieving Attributes
 
@@ -1225,7 +1224,7 @@ exactly what each platform's SDK reports.
 |----------|-----|---------|
 | `interceptAction('close' \| 'closeAll', ...)` payload `closeReason` | Always `'button'` — the native iOS SDK does not report the real close reason to the interceptor | The actual close reason (`'button'` \| `'backSystem'` \| `'programmatic'`) |
 | `PLYPresentation.contentId` (on `outcome.presentation`, `preload()`, and the interceptor's `info.presentation`) | Always `null` — not exposed by the native iOS SDK 6.0.0 presentation object | Populated when the presentation has a content id |
-| `setUserAttributeWithDouble` / `…WithDoubleArray` | Full `double` precision | Stored as `Float` — the native Android SDK has no `Double` attribute overload |
+| `setUserAttributeWithDouble` / `…WithDoubleArray` | Full `double` precision | Stored as `Float`: the bridge converts the value |
 
 ---
 
